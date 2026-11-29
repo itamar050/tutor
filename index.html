@@ -382,7 +382,7 @@ table.ttab small{color:var(--muted)}
 <script>
 document.documentElement.lang='he';document.documentElement.dir='rtl';
 const KEY='pet-tutor-v1';
-const fresh=()=>({care:null,topics:{},focus:null,kid:null,voice:null,pet:null,treats:0,fed:0,secs:{},facts:{},demoed:{},letters:{},words:{},sound:true,hints:0,rounds:0});
+const fresh=()=>({recent:{},care:null,topics:{},focus:null,kid:null,voice:null,pet:null,treats:0,fed:0,secs:{},facts:{},demoed:{},letters:{},words:{},sound:true,hints:0,rounds:0});
 function load(){try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):null}catch(e){return null}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 let S=Object.assign(fresh(),load()||{});
@@ -717,10 +717,20 @@ function renderDemo(n){
   document.getElementById('skip').onclick=()=>{S.demoed[n]=true;save();runSession('times',n)};
 }
 function practicedTables(){const s=new Set();for(const k of Object.keys(S.facts)){const [a,b]=k.split('x').map(Number);if(a>=2)s.add(a);if(b>=2)s.add(b)}return s.size?[...s]:[2,5,10]}
-function pickK(n,last){const ks=[1,2,3,4,5,6,7,8,9,10].filter(k=>fkey(k,n)!==last);
+/* ---------- variety: remember what was asked recently, per category ---------- */
+const WIN={fact:14,letter:6,word:10,en:8,wp1:6,wp2:4,item:12,spot:3};
+function recentList(cat){S.recent=S.recent||{};return S.recent[cat]||(S.recent[cat]=[])}
+const isRecent=(cat,k)=>recentList(cat).slice(-(WIN[cat]||10)).includes(k);
+function remember(cat,k){const r=recentList(cat);r.push(k);if(r.length>40)r.splice(0,r.length-40);save()}
+// make() until its key was not used recently (gives up after a few tries rather than loop)
+function uniq(cat,make,key,tries=25){const recent=recentList(cat).slice(-(WIN[cat]||10));let best=null,bestAge=Infinity;
+  for(let i=0;i<tries;i++){const x=make(),idx=recent.lastIndexOf(key(x));if(idx<0){remember(cat,key(x));return x}if(idx<bestAge){best=x;bestAge=idx}}
+  remember(cat,key(best));return best} // nothing new: take the one asked longest ago
+const factKey=(k,n)=>fkey(k,n);
+function pickK(n,last){let ks=[1,2,3,4,5,6,7,8,9,10].filter(k=>fkey(k,n)!==last);const r=recentList('fact'),age=k=>r.lastIndexOf(fkey(k,n));ks.sort((a,b)=>age(a)-age(b));ks=ks.slice(0,3);
   return wpick(ks,k=>({none:3,good:1,learn:3,weak:5})[fstat(k,n)])}
 function timesItem(sess){
-  const n=sess.arg==='mix'?pick(practicedTables()):sess.arg;const k=pickK(n,sess.last);sess.last=fkey(k,n);
+  const n=sess.arg==='mix'?pick(practicedTables()):sess.arg;const k=pickK(n,sess.last);sess.last=fkey(k,n);remember('fact',fkey(k,n));
   const q={k,n,stage:0,input:'',wrong:0,tapped:0,solved:false};
   const lets=K('בּוֹאִי','בּוֹא');
   // msg: d = on screen (digits), s = spoken
@@ -780,7 +790,7 @@ const TIP={b:'b: קודם המקל ואז הבטן. כמו מחבט ואז כד�
 const CONF=[['b','d','p','q'],['m','n','u','h'],['i','l','j','t'],['a','o','e','c','g'],['f','t','l'],['v','w','y'],['s','z','x','k','r']];
 const WORDS=[['cat','🐱'],['dog','🐶'],['sun','☀️'],['pig','🐷'],['bus','🚌'],['hat','🎩'],['cup','🥤'],['fox','🦊'],['bed','🛏️'],['bag','🎒'],['box','📦'],['bat','🦇'],['hen','🐔'],['web','🕸️'],['net','🥅'],['leg','🦵'],['egg','🥚'],['ant','🐜'],['pan','🍳'],['pin','📌'],['map','🗺️'],['man','👨'],['ten','🔟'],['six','6️⃣'],['pot','🍲'],['nut','🥜'],['red','🔴'],['bun','🍞'],['mug','☕'],['fan','🪭']];
 function distract(l,n){const grp=CONF.find(g=>g.includes(l));let pool=shuffle(grp?grp.filter(x=>x!==l):[]);const rest=shuffle(ORDER.filter(x=>x!==l&&!pool.includes(x)));return [...pool,...rest].slice(0,n)}
-function pickLetter(sess){const pool=unlocked().filter(l=>l!==sess.last);return wpick(pool,l=>({none:4,learn:3,weak:5,good:1})[lstat(l)])}
+function pickLetter(sess){let pool=unlocked().filter(l=>l!==sess.last);const f=pool.filter(l=>!isRecent('letter',l));if(f.length)pool=f;const l=wpick(pool,l=>({none:4,learn:3,weak:5,good:1})[lstat(l)]);remember('letter',l);return l}
 function recLetter(l,first){const f=S.letters[l]||{c:0,w:0,s:0};if(first){f.c++;f.s++}else{f.w++;f.s=0}S.letters[l]=f;save()}
 function wordPool(){const u=new Set(unlocked());const ok=WORDS.filter(w=>[...w[0]].every(c=>u.has(c)));return ok.length>=3?ok:WORDS}
 const tipSpoken=l=>TIP[l]?TIP[l].replace(/^[a-z]:\s*/,'').replace(/\(.*?\)/g,''):'';
@@ -813,7 +823,7 @@ function letterItem(sess){
   });
 }
 function wordItem(sess,kind){
-  const pool=wordPool().filter(w=>w[0]!==sess.last);const [w,emo]=pick(pool);sess.last=w;
+  const pool=wordPool().filter(w=>w[0]!==sess.last);const [w,emo]=uniq('word',()=>pick(pool),x=>x[0]);sess.last=w;
   const rec=first=>{const f=S.words[w]||{c:0,w:0};first?f.c++:f.w++;S.words[w]=f;save()};
   if(kind==='build'){
     const extra=distract(w[0],1).concat(distract(w[w.length-1],1)).filter(x=>!w.includes(x)).slice(0,2);
@@ -1119,7 +1129,7 @@ function wpOne(){
 const calc=(x,op,y)=>op==='+'?x+y:op==='−'?x-y:op==='×'?x*y:x/y;
 const OPS=[{v:'+',d:'+ חיבור'},{v:'−',d:'− חיסור'},{v:'×',d:'× כפל'},{v:':',d:': חילוק'}];
 function storyTap(text){return {type:'tap',q:Q('מה סיפרו לנו? לחצו על כל המספרים בסיפור.'),where:'story',tokens:text.split(' ').map(w=>({t:w,ok:/\d/.test(w)})),hints:[H('מספרים כתובים בספרות, כמו 1, 2, 3. חפשו אותם בסיפור.')],ok:H('יופי, מצאנו את כל המספרים.')}}
-function genWP1(){const p=wpOne(),ans=calc(p.x,p.op,p.y);
+function genWP1(){const p=uniq('wp1',wpOne,x=>x.why),ans=calc(p.x,p.op,p.y);
   return {story:`${p.t} ${p.q}`,steps:[storyTap(`${p.t} ${p.q}`),
     {type:'choice',q:Q(`מה שואלים? ${p.q} איזו פעולה תעזור לנו לענות?`),a:p.op,opts:OPS,hints:[H(p.why)],ok:H(p.why)},
     {type:'num',q:Q(`כמה זה ${fmt(p.x)} ${p.op} ${fmt(p.y)}?`),a:ans,hints:[H(p.op==='×'||p.op===':'?'אפשר להיעזר בלוח הכפל.':'אפשר לחשב קודם את העשרות, ואחר כך את היחידות.')]}],
@@ -1133,7 +1143,7 @@ function genWP2(){
    ()=>{const a=ri(15,40),b=ri(15,40),g=a+b+ri(10,30);return {t:`ביום ראשון טייל ${pn} ${a} דקות, וביום שני ${b} דקות. המטרה לשבוע היא ${g} דקות.`,q:'כמה דקות עוד חסרות כדי להגיע למטרה?',s1:'כמה דקות טייל בסך הכול עד עכשיו?',o1:['+',a,b],o2:['−',g,null],why1:'מצרפים את שני הימים – חיבור.',why2:'מהמטרה מורידים את מה שכבר עשינו – חיסור.'}},
    ()=>{const a=ri(3,6),b=ri(10,20),c=ri(10,a*b-5);return {t:`במשך ${a} ימים התאמנה ${nf} ${b} דקות בכל יום. ${nm} התאמן ${c} דקות בסך הכול.`,q:`בכמה דקות התאמנה ${nf} יותר מ${nm}?`,s1:`כמה דקות התאמנה ${nf} בסך הכול?`,o1:['×',a,b],o2:['−',null,c],why1:'כל יום אותו מספר דקות – כפל.',why2:'"בכמה יותר" – חיסור.'}},
    ()=>{const a=ri(5,15),b=ri(5,15),c=ri(2,4);return {t:`במסיבה היו ${a} בנות ו-${b} בנים. כל ילד וילדה קיבלו ${c} בלונים.`,q:'כמה בלונים חילקו במסיבה?',s1:'כמה ילדים היו במסיבה?',o1:['+',a,b],o2:['×',null,c],why1:'מצרפים בנות ובנים – חיבור.',why2:'כל ילד קיבל אותו מספר בלונים – כפל.'}}];
-  const p=pick(T)();const r1=calc(p.o1[1],p.o1[0],p.o1[2]);
+  const p=uniq('wp2',()=>pick(T)(),x=>x.why1+x.why2);const r1=calc(p.o1[1],p.o1[0],p.o1[2]);
   const x2=p.o2[1]==null?r1:p.o2[1],y2=p.o2[2]==null?r1:p.o2[2],ans=calc(x2,p.o2[0],y2);
   return {story:`${p.t} ${p.q}`,steps:[storyTap(`${p.t} ${p.q}`),
     {type:'choice',q:Q(`זו בעיה של שני שלבים. קודם נברר: ${p.s1} איזו פעולה?`),a:p.o1[0],opts:OPS,hints:[H(p.why1)],ok:H(p.why1)},
@@ -1321,7 +1331,7 @@ function chartSVG(cats,vals,top,step){const W=320,Hh=220,x0=36,y0=180,ph=150,bw=
 function tstat(id){return S.topics[id]||(S.topics[id]={c:0,h:0,w:0,s:0,lvl:0})}
 function mathItem(sess){
   const T0=TOPIC[sess.arg],st=tstat(T0.id);
-  let item;try{item=T0.gen(st.lvl)}catch(e){item=T0.gen(0)}
+  let item;try{item=uniq('item',()=>T0.gen(st.lvl),it=>T0.id+':'+it.steps.map(x=>stripTags(x.q.d)+'='+JSON.stringify(x.a)).join('|'))}catch(e){item=T0.gen(0)}
   let si=0,used=0,wrong=0,inp={},active=null,doneRecs=[],tapped=new Set(),vis=item.vis||'';
   window.__item=item;
   const fields=step=>({num:['v'],frac:['n','d'],mixed:['w','n','d'],divrem:['q','r']})[step.type]||[];
@@ -1453,11 +1463,17 @@ function pathSVG(f,label){const x=20+f*250;return `<svg viewBox="0 0 300 90" wid
    <path d="M20 60 Q90 20 150 55 T280 50" fill="none" stroke="var(--line)" stroke-width="10" stroke-linecap="round"/>
    <text x="282" y="44" font-size="26" text-anchor="middle">🌳</text><text x="${x}" y="${f>=1?40:62}" font-size="24" text-anchor="middle">🐾</text>
    ${label?`<text x="150" y="86" text-anchor="middle" font-size="14" fill="var(--muted)">${label}</text>`:''}</svg>`}
+function factStep(tabs,text){const {k,n}=uniq('fact',()=>{const n=pick(tabs);return {k:ri(2,9),n}},x=>fkey(x.k,x.n));
+  return {type:'num',q:Q(text(k,n)),a:k*n,hints:[H(`ספרו בקפיצות של ${n}, ${k} פעמים.`),H(`${k} × ${n} – לוח הכפל של ${n}.`,sheep(k,n))]}}
 const sheep=(k,n)=>`<div class="sheep" dir="ltr">${[...Array(k)].map(()=>`<div>${'🐑'.repeat(n)}</div>`).join('')}</div>`;
 // English words for the missions: [word, Hebrew, emoji, look-alike distractors]
-const EN_BATH=[['soap','סבון','🧼',['soup','sock','sun']],['duck','ברווז','🦆',['dock','deck','dog']],['tub','אמבטיה','🛁',['tab','cub','tip']],['wet','רטוב','💧',['web','net','vet']]];
-const EN_WALK=[['run','לרוץ','🏃',['sun','rug','ran']],['park','פארק','🌳',['bark','pack','part']],['tree','עץ','🌳',['three','free','true']],['bus','אוטובוס','🚌',['bud','bug','but']]];
-function enStep(set){const [w,heW,emo,dis]=pick(set);const opts=shuffle([w,...shuffle(dis).slice(0,2)]).map(x=>({v:x,d:`<span class="en" dir="ltr">${x}</span>`,s:x}));
+const EN_BATH=[['soap','סבון','🧼',['soup','sock','sun']],['duck','ברווז','🦆',['dock','deck','dug']],['tub','אמבטיה','🛁',['tab','cub','tip']],['wet','רטוב','💧',['web','net','vet']],
+ ['hot','חם','🔥',['hat','hut','pot']],['cold','קר','🧊',['cod','gold','cot']],['towel','מגבת','🧺',['tower','tall','owl']],['clean','נקי','✨',['clan','lean','cream']],
+ ['mud','בוץ','🟤',['mug','mad','bud']],['brush','מברשת','🪥',['bush','brash','rush']],['water','מים','💦',['winter','waiter','later']],['bubble','בועה','🫧',['rubble','buckle','pebble']]];
+const EN_WALK=[['run','לרוץ','🏃',['sun','rug','ran']],['park','פארק','🌳',['bark','pack','part']],['tree','עץ','🌳',['three','free','true']],['bus','אוטובוס','🚌',['bud','bug','but']],
+ ['sun','שמש','☀️',['son','run','sum']],['bird','ציפור','🐦',['bard','bead','bind']],['stop','עצור','🛑',['step','shop','spot']],['road','כביש','🛣️',['read','rod','load']],
+ ['leaf','עלה','🍃',['loaf','leap','lead']],['rain','גשם','🌧️',['ran','rein','main']],['hill','גבעה','⛰️',['hall','fill','hull']],['cat','חתול','🐱',['cut','cap','hat']]];
+function enStep(set){const [w,heW,emo,dis]=uniq('en',()=>pick(set),x=>x[0]);const opts=shuffle([w,...shuffle(dis).slice(0,2)]).map(x=>({v:x,d:`<span class="en" dir="ltr">${x}</span>`,s:x}));
   return {type:'choice',q:{d:`ועכשיו באנגלית: איזו מילה היא "${heW}" ${emo}?`,s:`ועכשיו באנגלית: איזו מילה היא ${heW}?`},a:w,opts,
     hints:[{d:`הקשיבו למילה: <span class="en" dir="ltr">${w}</span> מתחילה ב-<b class="en">${w[0]}</b>.`,parts:[['הקשיבו למילה','he'],[w,'en'],[`${w[0]}.`,'en']]},{d:'הקשיבו לאותיות אחת אחת.',parts:[[w,'en'],[w.split('').join('. ')+'.','en']]}],
     ok:{d:`נכון! <span class="en" dir="ltr">${w}</span> = ${heW}`,s:`נכון! ${heW}`,parts:[['נכון!','he'],[w,'en']]}}}
@@ -1584,7 +1600,7 @@ async function sceneWalk(){
   const D=l===0?ri(4,9)*100:ri(10,30)*100,first=ri(2,D/100-2)*100+ri(1,9)*10;
   const qs=[
    {intro:'אוי, שלולית! כדי לקפוץ מעליה צריך לפתור:',step:{type:'num',q:Q(`הפארק במרחק ${fmt(D)} מטר. הלכנו ${fmt(first)} מטר. כמה מטר נשארו?`),a:D-first,hints:[H('כל הדרך, פחות מה שכבר הלכנו – חיסור.'),H(`${D} − ${first} = ?`)]}},
-   {intro:'משפחת ברווזים חוצה את השביל. נספור אותם:',step:(()=>{const k=ri(2,l===0?4:6),n=ri(3,l===2?9:6);return {type:'num',q:Q(`עוברות ${k} משפחות ברווזים, ובכל משפחה ${n} ברווזונים. כמה ברווזונים עוברים? כמה זה ${k} × ${n}?`),a:k*n,hints:[H(`ספרו בקפיצות של ${n}.`),H(`${k} × ${n} – לוח הכפל של ${n}.`,sheep(k,n).replace(/🐑/g,'🐤'))]}})()},
+   {intro:'משפחת ברווזים חוצה את השביל. נספור אותם:',step:factStep(l===0?[2,3,4,5]:l===1?[3,4,5,6,7]:[6,7,8,9],(k,n)=>`עוברות ${k} משפחות ברווזים, ובכל משפחה ${n} ברווזונים. כמה ברווזונים עוברים? כמה זה ${k} × ${n}?`)},
    {intro:'יש פה שלט באנגלית!',step:enStep(EN_WALK)},
    {intro:'בול עץ חוסם את הדרך. כדי לעבור:',step:(()=>{const q=pick(l===0?[2]:[2,3,4]),N=q*ri(2,l===2?25:9)*10;return {type:'num',q:{d:`עד עכשיו הלכנו ${frH(1,q)} מהדרך. כל הדרך היא ${N} מטר. כמה מטר הלכנו?`,s:`עד עכשיו הלכנו ${fracW(1,q)} מהדרך. כל הדרך היא ${N} מטר. כמה מטר הלכנו?`},a:N/q,hints:[H(`מחלקים את ${N} ל-${q} חלקים שווים.`),H(`${N} : ${q} = ?`)]}})()}];
   for(let i=0;i<qs.length;i++){
@@ -1651,7 +1667,12 @@ async function sceneBath(){
   await ask(step,panel,track,{title:'ממלאים את האמבטיה'});panel.hidden=true;
   document.getElementById('flow').classList.add('on');water.style.height='70%';sceneSay('המים זורמים…');await wait(2200);document.getElementById('flow').classList.remove('on');
   pet.style.left='40%';pet.style.bottom='30%';pet.style.width='32%';document.getElementById('tubfront').classList.add('on');anim('jump',900);await wait(1000);pet.classList.add('inbath');sceneSay('קפצתי פנימה! עכשיו לשפשף את הכתמים. לחצו על כתם.');
-  const spotQs=[enStep(EN_BATH),(()=>{const n=pick([3,4,6,7,8]),kk=ri(2,9);return {type:'num',q:Q(`כדי לנקות את הכתם: כמה זה ${kk} × ${n}?`),a:kk*n,hints:[H(`לוח הכפל של ${n}.`),H(`ספרו בקפיצות של ${n}, ${kk} פעמים.`)]}})(),enStep(EN_BATH)];
+  const spotKinds={en:()=>enStep(EN_BATH),
+    fact:()=>factStep(l===0?[2,3,4,5]:[3,4,6,7,8,9],(k,n)=>`כדי לנקות את הכתם צריך ${k} שפשופים בכל צד, ויש ${n} צדדים. כמה זה ${k} × ${n}?`),
+    sub:()=>{const t=ri(3,9)*10,d=ri(11,t-5);return {type:'num',q:Q(`הכתם יורד אחרי ${t} שפשופים. כבר שפשפנו ${d}. כמה עוד?`),a:t-d,hints:[H('מה שצריך, פחות מה שכבר עשינו.'),H(`${t} − ${d} = ?`)]}},
+    frac:()=>{const q=pick([2,3,4]),N=q*ri(2,9);return {type:'num',q:{d:`בבקבוק השמפו יש ${N} טיפות. משתמשים ב-${frH(1,q)} מהבקבוק. כמה טיפות זה?`,s:`בבקבוק השמפו יש ${N} טיפות. משתמשים ב${fracW(1,q)} מהבקבוק. כמה טיפות זה?`},a:N/q,hints:[H(`מחלקים ${N} ל-${q} חלקים שווים.`),H(`${N} : ${q} = ?`)]}},
+    even:()=>{const N=ri(12,98);return {type:'choice',q:Q(`על הכתם כתוב ${N}. האם ${N} מספר זוגי?`),a:N%2?'n':'y',opts:[{v:'y',d:'כן, זוגי'},{v:'n',d:'לא, אי־זוגי'}],hints:[H('מספר זוגי נגמר ב-0, 2, 4, 6 או 8.')]}}};
+  const kinds=['en',...shuffle(['fact','sub','frac','even']).slice(0,2)];const spotQs=shuffle(kinds).map(k=>spotKinds[k]());
   let cleaned=0;
   await new Promise(res=>{pet.querySelectorAll('.dirt').forEach(sp_=>sp_.onclick=async()=>{if(sp_.dataset.busy)return;pet.querySelectorAll('.dirt').forEach(x=>x.dataset.busy=1);
     await ask(spotQs[cleaned],panel,track,{title:`כתם ${cleaned+1} מתוך 3`});panel.hidden=true;sp_.classList.add('gone');hearts(3,'🫧');cleaned++;
@@ -1669,10 +1690,10 @@ async function scenePlay(){
   sceneSay(`בואו נשחק בכדור! הקשיבו, וזרקו את הכדור הנכון.`);await wait(1500);
   for(let r=0;r<3;r++){
     let step;
-    if(l===0){const L=pick(unlocked()),opts=shuffle([L,...distract(L,2)]);
+    if(l===0){const L=uniq('letter',()=>pick(unlocked()),x=>x),opts=shuffle([L,...distract(L,2)]);
       step={type:'choice',q:{d:`איזו אות שמעתם? זרקו את הכדור שלה.`,s:''},parts:[['איזו אות שמעתם?','he'],[`${L}. ${L}, as in ${WORD[L][0]}.`,'en']],a:L,opts:opts.map(x=>({v:x,d:`<span class="en ballopt">${x}</span>`})),
         hints:[{d:`<span class="en">${L.toUpperCase()} ${L}</span> – ${WORD[L][0]} ${WORD[L][1]}`,parts:[[`${L}, as in ${WORD[L][0]}.`,'en']]}]}}
-    else{const [w,emo]=pick(wordPool());const others=shuffle(WORDS.filter(x=>x[0]!==w&&(l===1||x[0].slice(1)===w.slice(1)))).concat(shuffle(WORDS.filter(x=>x[0]!==w))).filter((x,i,arr)=>arr.findIndex(y=>y[0]===x[0])===i).slice(0,2);
+    else{const [w,emo]=uniq('word',()=>pick(wordPool()),x=>x[0]);const others=shuffle(WORDS.filter(x=>x[0]!==w&&(l===1||x[0].slice(1)===w.slice(1)))).concat(shuffle(WORDS.filter(x=>x[0]!==w))).filter((x,i,arr)=>arr.findIndex(y=>y[0]===x[0])===i).slice(0,2);
       step={type:'choice',q:{d:`איזו מילה שמעתם? זרקו את הכדור שלה.`,s:''},parts:[['איזו מילה שמעתם?','he'],[w,'en']],a:w,opts:shuffle([w,...others.map(x=>x[0])]).map(x=>({v:x,d:`<span class="en ballopt">${x}</span>`})),
         hints:[{d:`המילה מתחילה ב-<b class="en">${w[0]}</b>.`,parts:[[w,'en'],[`${w[0]}.`,'en']]},{d:`<span class="en">${w}</span> ${emo}`,parts:[[w,'en'],[w.split('').join('. ')+'.','en']]}]}}
     step.ok={d:'זריקה טובה!',s:'זריקה טובה!'};
@@ -1692,7 +1713,7 @@ async function sceneSleep(){
   const {scene,panel}=sceneShell(`לילה טוב, ${esc(pn)}`,stage);
   sceneSay(`${PG('אני עייף','אני עייפה')}… בואו נספור כבשים. כל תשובה נכונה – כבשה קופצת מעל הגדר.`);await wait(1700);
   const used=new Set();
-  for(let r=0;r<3;r++){let n,k;do{n=pick(tabs);k=pickK(n,null)}while(used.has(k+'x'+n));used.add(k+'x'+n);
+  for(let r=0;r<3;r++){let n,k,g=0;do{n=pick(tabs);k=pickK(n,null)}while((used.has(fkey(k,n))||isRecent('fact',fkey(k,n)))&&g++<30);used.add(fkey(k,n));remember('fact',fkey(k,n));
     await ask({type:'num',q:Q(`כמה זה ${k} × ${n}?`),a:k*n,hints:[H('הנה הכבשים, שורה אחרי שורה.',sheep(k,n)),H(`ספרו בקפיצות של ${n}.`)]},panel,track,{title:`כבשה ${r+1} מתוך 3`});
     panel.hidden=true;const s=document.createElement('span');s.className='jsheep';s.textContent='🐑';scene.appendChild(s);await wait(1700);s.remove();
     document.getElementById('sc').textContent=`🐑 ${r+1}`;if(r===1)sceneSay('אני כבר מתחיל להירדם…'.replace('מתחיל',PG('מתחיל','מתחילה')));}
