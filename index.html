@@ -312,7 +312,7 @@ table.ttab small{color:var(--muted)}
 .legend .lg{vertical-align:middle}
 .eyebrow.center{text-align:center}
 .scene{direction:ltr;position:relative;width:100%;aspect-ratio:16/10;max-height:58vh;overflow:hidden;border-radius:24px;border:2px solid var(--line);background:#BFE6FF;user-select:none;-webkit-user-select:none}
-.scene .sprite{position:absolute;width:22%;z-index:3;transition:left 1.2s ease-in-out,right 1.1s ease-in-out,bottom .8s ease}
+.scene .sprite{position:absolute;width:22%;z-index:3;transition:left 1.2s ease-in-out,right 1.1s ease-in-out,bottom .8s ease,width .8s ease}
 .sprite.walk svg{animation:bob .3s ease-in-out infinite alternate}
 @keyframes bob{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-7%) rotate(4deg)}}
 .sprite.asleep svg{transform:rotate(-14deg);filter:brightness(.75)}
@@ -347,12 +347,14 @@ table.ttab small{color:var(--muted)}
 .recipe{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;align-items:center;background:var(--surface);border:2px dashed var(--accent);border-radius:16px;padding:8px 14px;font-size:18px}
 .recipe span{display:flex;align-items:center;gap:6px}
 .bathroom{position:absolute;inset:0;background:linear-gradient(#DDF0F7 70%,#B7D6E2 70%)}
-.tub{position:absolute;left:30%;bottom:6%;width:56%;height:44%;border:6px solid #FFFFFF;background:#F2F6FA;border-radius:8px 8px 70px 70px;overflow:hidden;box-shadow:0 0 0 3px #9DB4C2;z-index:4;pointer-events:none}
+.tub{position:absolute;left:26%;bottom:6%;width:60%;height:36%;border:6px solid #FFFFFF;background:#F2F6FA;border-radius:8px 8px 70px 70px;overflow:hidden;box-shadow:0 0 0 3px #9DB4C2;z-index:2;pointer-events:none}
+.tubfront{position:absolute;left:26%;width:60%;bottom:6%;height:16%;background:rgba(79,163,224,.5);border-radius:0 0 70px 70px;z-index:4;pointer-events:none;opacity:0;transition:opacity 1s}
+.tubfront.on{opacity:1}
 .water{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#86CBF4,#4FA3E0);transition:height 2s ease}
 .faucet{position:absolute;left:80%;bottom:50%;font-size:clamp(28px,6vw,40px);z-index:5}
 .flow{position:absolute;left:20%;top:85%;width:7px;height:0;background:#4FA3E0;border-radius:4px;transition:height .4s}
 .flow.on{height:clamp(50px,14vw,110px)}
-.dirt{position:absolute;width:22%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#6E4A2A 0 45%,rgba(110,74,42,0) 72%);border:0;padding:0;cursor:pointer;transform:translate(-50%,-50%);transition:opacity .6s}
+.dirt{position:absolute;width:30%;min-width:46px;aspect-ratio:1;z-index:5;border-radius:50%;background:radial-gradient(circle,#6E4A2A 0 42%,rgba(110,74,42,.35) 60%,rgba(110,74,42,0) 72%);border:0;padding:0;cursor:pointer;transform:translate(-50%,-50%);transition:opacity .6s}
 .sprite:not(.inbath) .dirt{pointer-events:none}
 .sprite.inbath .dirt{animation:pulse 1.2s infinite}
 .dirt.gone{opacity:0;pointer-events:none}
@@ -1635,11 +1637,11 @@ function sceneFeed(){
 async function sceneBath(){
   startClock();const pn=pname(),l=tstat('care-bath').lvl,track={used:0};
   const stage=`<div class="bathroom"></div><div class="tub" id="tub"><div class="water" id="water"></div><div class="tubfront"></div></div><div class="faucet" id="faucet">🚰<span class="flow" id="flow"></span></div>
-    ${petSprite('','left:4%;bottom:10%;width:24%')}<div class="sbub" id="sbub" hidden></div><button class="towel" id="towel" hidden>🧺 מגבת</button>`;
+    ${petSprite('','left:3%;bottom:8%;width:24%')}<div class="tubfront" id="tubfront"></div><div class="sbub" id="sbub" hidden></div><button class="towel" id="towel" hidden>🧺 מגבת</button>`;
   const {scene,panel}=sceneShell(`מקלחת ל${esc(pn)}`,stage);
   const water=document.getElementById('water'),pet=document.getElementById('pet');
   // dirt spots on the pet
-  [[30,28],[66,36],[48,48]].forEach(([x,y],i)=>{const s=document.createElement('button');s.className='dirt';s.dataset.i=i;s.style.left=x+'%';s.style.top=y+'%';s.setAttribute('aria-label','כתם');pet.appendChild(s)});
+  [[10,55],[90,50],[50,88]].forEach(([x,y],i)=>{const s=document.createElement('button');s.className='dirt';s.dataset.i=i;s.style.left=x+'%';s.style.top=y+'%';s.setAttribute('aria-label','כתם');pet.appendChild(s)});
   let C,W,step;
   if(l===0){C=ri(4,9)*10;W=ri(1,C/10-2)*10+ri(1,9);step={type:'num',q:Q(`באמבטיה יש מקום ל-${C} ליטר. כבר יש בה ${W} ליטר. כמה ליטר עוד צריך?`),a:C-W,hints:[H('מה שצריך פחות מה שיש – חיסור.'),H(`${C} − ${W} = ?`)]}}
   else if(l===1){const b=ri(4,9),kk=ri(3,8);W=ri(5,30);C=W+b*kk;step={type:'num',q:Q(`חסרים ${C-W} ליטר, וממלאים בדלי של ${b} ליטר. כמה דליים צריך?`),a:kk,hints:[H(`כמה פעמים ${b} נכנס ב-${C-W}?`),H(`${C-W} : ${b} = ?`)]}}
@@ -1648,14 +1650,14 @@ async function sceneBath(){
   sceneSay(`${PG('אני מלוכלך','אני מלוכלכת')} מהטיול… צריך למלא את האמבטיה!`);await wait(1500);
   await ask(step,panel,track,{title:'ממלאים את האמבטיה'});panel.hidden=true;
   document.getElementById('flow').classList.add('on');water.style.height='70%';sceneSay('המים זורמים…');await wait(2200);document.getElementById('flow').classList.remove('on');
-  pet.style.left='40%';pet.style.bottom='30%';anim('jump',900);await wait(1000);pet.classList.add('inbath');sceneSay('קפצתי פנימה! עכשיו לשפשף את הכתמים. לחצו על כתם.');
+  pet.style.left='40%';pet.style.bottom='30%';pet.style.width='32%';document.getElementById('tubfront').classList.add('on');anim('jump',900);await wait(1000);pet.classList.add('inbath');sceneSay('קפצתי פנימה! עכשיו לשפשף את הכתמים. לחצו על כתם.');
   const spotQs=[enStep(EN_BATH),(()=>{const n=pick([3,4,6,7,8]),kk=ri(2,9);return {type:'num',q:Q(`כדי לנקות את הכתם: כמה זה ${kk} × ${n}?`),a:kk*n,hints:[H(`לוח הכפל של ${n}.`),H(`ספרו בקפיצות של ${n}, ${kk} פעמים.`)]}})(),enStep(EN_BATH)];
   let cleaned=0;
   await new Promise(res=>{pet.querySelectorAll('.dirt').forEach(sp_=>sp_.onclick=async()=>{if(sp_.dataset.busy)return;pet.querySelectorAll('.dirt').forEach(x=>x.dataset.busy=1);
     await ask(spotQs[cleaned],panel,track,{title:`כתם ${cleaned+1} מתוך 3`});panel.hidden=true;sp_.classList.add('gone');hearts(3,'🫧');cleaned++;
     pet.querySelectorAll('.dirt').forEach(x=>delete x.dataset.busy);if(cleaned===3)res();else sceneSay(`נשארו עוד ${3-cleaned} כתמים.`)})});
   sceneSay(`${PG('אני נקי','אני נקייה')}! עכשיו מגבת. לחצו על המגבת.`);const tw=document.getElementById('towel');tw.hidden=false;
-  await new Promise(res=>tw.onclick=res);tw.hidden=true;pet.classList.remove('inbath');pet.style.left='66%';pet.style.bottom='10%';anim('wiggle',1600);hearts(5,'💧');water.style.height='0%';await wait(1800);
+  await new Promise(res=>tw.onclick=res);tw.hidden=true;pet.classList.remove('inbath');document.getElementById('tubfront').classList.remove('on');pet.style.left='66%';pet.style.bottom='10%';pet.style.width='24%';anim('wiggle',1600);hearts(5,'💧');water.style.height='0%';await wait(1800);
   finishScene('bath',track);
 }
 
