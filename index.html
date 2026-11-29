@@ -426,6 +426,7 @@ table.ttab small{color:var(--muted)}
 .trk b{font-size:16px}
 .trk.locked{opacity:.55;cursor:default}
 .trk small{font-size:12px;color:var(--muted)}
+.sndchip{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:50;font:inherit;font-size:18px;font-weight:700;background:var(--accent);color:var(--accent-ink);border:0;border-radius:999px;padding:12px 22px;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
 @media (prefers-reduced-motion: reduce){*,*::before{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 </style>
 </head><!--pwa-->
@@ -550,15 +551,27 @@ function say(parts){
   if(!voices.length){clearTimeout(voiceWait);let tries=0;const again=()=>{loadVoices();if(voices.length||++tries>12)say2(parts);else voiceWait=setTimeout(again,150)};voiceWait=setTimeout(again,150);return}
   say2(parts);
 }
-function say2(parts){
-  try{speechSynthesis.cancel();
-    for(const [t,l] of parts){const lang=l==='en'?'en-US':'he-IL';const c=chooseVoice(lang);
-      if(l==='he'&&!c&&voices.length)continue; // the device has no Hebrew voice: the text stays on screen
+// Speech health: what really happened on this device (shown in the parent corner), and recovery
+const SPEECH={sent:0,started:0,ended:0,errors:{},last:'',retried:0};
+function soundChip(){if(document.getElementById('sndchip'))return;const b=document.createElement('button');b.id='sndchip';b.className='sndchip';
+  b.textContent='🔊 לחצו כאן כדי לשמוע';b.onclick=()=>{b.remove();try{speechSynthesis.cancel()}catch(e){}if(lastNarr)say2(lastNarr,true)};document.body.appendChild(b);setTimeout(()=>b.remove(),9000)}
+function say2(parts,plainVoice){
+  try{if(speechSynthesis.paused)speechSynthesis.resume();speechSynthesis.cancel();
+    let first=null;
+    for(const [t,l] of parts){const lang=l==='en'?'en-US':'he-IL';const c=plainVoice?null:chooseVoice(lang);
+      if(l==='he'&&!c&&voices.length&&!plainVoice)continue; // the device has no Hebrew voice: the text stays on screen
       // one utterance per sentence: engines often run sentences together, a separate utterance always pauses
       for(const part of sentences(l==='he'?heText(t):t)){
-        const u=new SpeechSynthesisUtterance(part);u.lang=lang;
-        if(c){u.voice=c.v;u.pitch=c.pitch}u.rate=l==='en'?0.78:0.92;speechSynthesis.speak(u)}}
-  }catch(e){}
+        const u=new SpeechSynthesisUtterance(part);if(!plainVoice)u.lang=lang;
+        if(c){u.voice=c.v;u.pitch=c.pitch}u.rate=l==='en'?0.78:0.92;
+        u.onstart=()=>{SPEECH.started++};u.onend=()=>{SPEECH.ended++};
+        u.onerror=e=>{const er=e&&e.error||'error';if(er==='interrupted'||er==='canceled')return;SPEECH.errors[er]=(SPEECH.errors[er]||0)+1;SPEECH.last=er;
+          if(er==='not-allowed')soundChip();
+          else if(!plainVoice&&SPEECH.retried<3){SPEECH.retried++;setTimeout(()=>say2(parts,true),120)}}; // voice/language refused: try the device's default voice
+        if(!first)first=u;SPEECH.sent++;speechSynthesis.speak(u)}}
+    // watchdog: nothing started after 2.5s and no error reported -> the engine is stuck; reset it and try once more
+    if(first){const st=SPEECH.started,er=Object.keys(SPEECH.errors).length;setTimeout(()=>{if(SPEECH.started===st&&Object.keys(SPEECH.errors).length===er&&!speechSynthesis.speaking){SPEECH.last=SPEECH.last||'לא התחיל';try{speechSynthesis.cancel()}catch(e){}if(plainVoice)soundChip();else say2(parts,true)}},2500)}
+  }catch(e){SPEECH.last=String(e&&e.message||e)}
 }
 function speechDiag(){
   if(!('speechSynthesis' in window))return '<b>הדפדפן הזה לא יודע להקריא.</b> זה קורה בעיקר בתוך אפליקציות (למשל כשפותחים את הקישור מתוך אפליקציה). פתחו את הקישור ישירות ב-Chrome או ב-Safari.';
@@ -566,6 +579,7 @@ function speechDiag(){
   const ch=chooseVoice('he-IL'),ce=chooseVoice('en-US');
   return `קולות במכשיר: ${voices.length}. עברית: ${heV.length?heV.map(v=>esc(v.name)).slice(0,4).join(', '):'<b>אין</b>'}. <b>הקול שנבחר בעברית:</b> ${ch?esc(ch.v.name):'אין'}. <b>באנגלית:</b> ${ce?esc(ce.v.name):'אין'}.`+
    (voices.length?'':' (אם כתוב 0, לחצו "בדיקה" ואז פתחו שוב את פינת ההורים.)')+
+   `<br><b>מה קרה עד עכשיו:</b> נשלחו ${SPEECH.sent} משפטים, התחילו להישמע ${SPEECH.started}, הסתיימו ${SPEECH.ended}.${Object.keys(SPEECH.errors).length?' שגיאות: '+Object.entries(SPEECH.errors).map(([k,v])=>k+'×'+v).join(', ')+'.':' אין שגיאות.'} דפדפן: ${esc(navigator.userAgent.match(/(Edg|Chrome|Safari|Firefox|Electron)\/[\d.]+/g)?.join(' ')||'?')}.<br>`+
    ' אם לא שומעים כלום: בדקו שהשמע לא מושתק (באייפד – גם מתג השקט ועוצמת הקול), ושהכפתור 🔊 למעלה דולק.';
 }
 const he=t=>say([[t,'he']]);
