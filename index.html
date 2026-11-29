@@ -290,6 +290,26 @@ pre.ldiv{font:700 28px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;text-
 table.ttab{border-collapse:collapse;width:100%;font-size:15px}
 table.ttab th,table.ttab td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:start;font-variant-numeric:tabular-nums}
 table.ttab small{color:var(--muted)}
+.room .stage{padding:10px 0}
+.room{background:linear-gradient(var(--bg) 62%,var(--soft) 62%);border-radius:26px;border:2px solid var(--line)}
+.meters{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.mtr{display:flex;flex-direction:column;align-items:center;gap:3px;background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:6px 2px}
+.mtr.low{border-color:var(--accent);background:var(--warn-soft)}
+.mic{font-size:22px}
+.mbar{display:flex;gap:2px;direction:ltr}
+.mbar i{width:8px;height:12px;border-radius:3px;background:var(--cell-none)}
+.mbar i.on{background:var(--good-solid)}
+.mtr small{font-size:13px;color:var(--muted)}
+.cares{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.care{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px;border-radius:22px;border:2px solid var(--line);background:var(--surface);cursor:pointer;box-shadow:0 5px 0 var(--line)}
+.care.need{border-color:var(--accent);box-shadow:0 5px 0 var(--accent-deep)}
+.care .cic{font-size:40px;line-height:1.1}
+.care b{font-size:19px}
+.care small{font-size:14px;color:var(--accent);font-weight:700}
+.note.center{text-align:center;color:var(--muted);font-size:16px}
+.sheep{display:flex;flex-direction:column;gap:2px;font-size:22px;line-height:1.1}
+.moon{font-size:46px;letter-spacing:.2em}
+.legend .lg{vertical-align:middle}
 @media (prefers-reduced-motion: reduce){*,*::before{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 </style>
 </head><!--pwa-->
@@ -299,7 +319,7 @@ table.ttab small{color:var(--muted)}
 <script>
 document.documentElement.lang='he';document.documentElement.dir='rtl';
 const KEY='pet-tutor-v1';
-const fresh=()=>({topics:{},focus:null,kid:null,voice:null,pet:null,treats:0,fed:0,secs:{},facts:{},demoed:{},letters:{},words:{},sound:true,hints:0,rounds:0});
+const fresh=()=>({care:null,topics:{},focus:null,kid:null,voice:null,pet:null,treats:0,fed:0,secs:{},facts:{},demoed:{},letters:{},words:{},sound:true,hints:0,rounds:0});
 function load(){try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):null}catch(e){return null}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 let S=Object.assign(fresh(),load()||{});
@@ -561,7 +581,7 @@ function renderHome(line){
   const greet=line||pick([`${pname()} ${PG('מְחַכֶּה','מְחַכָּה')} ${K('לָךְ','לְךָ')}!`,`אֵיזֶה כֵּיף ${K('שֶׁבָּאת','שֶׁבָּאתָ')}!`,'יֵשׁ לִי חֵשֶׁק לִלְמֹד טְרִיק חָדָשׁ!']);
   app.innerHTML=`${topBar(false)}
   <section class="stage">${petEl()}<div class="bubble" id="bubble">${esc(plain(greet))}</div></section>
-  <div class="row"><button class="btn ghost" id="feed">להאכיל ${T()}</button><button class="btn ghost" id="trick">טריק! (${open}/${TRICKS.length})</button></div>
+  <div class="row"><button class="btn ghost" id="feed">חטיף ${T()}</button><button class="btn" id="go-care">🏠 הבית של ${esc(pname())}</button><button class="btn ghost" id="trick">טריק! (${open}/${TRICKS.length})</button></div>
   <h2>מה לומדים היום?</h2>
   <div class="topics">
     <button class="topic" id="go-times"><span class="topic-art" dir="ltr">3×4</span><b>לוח הכפל</b><small>${masteredFacts()} מתוך ${TOTAL_FACTS} תרגילים כבר בכיס</small></button>
@@ -579,21 +599,22 @@ function renderHome(line){
   document.getElementById('go-times').onclick=renderTimesMenu;
   document.getElementById('go-abc').onclick=()=>runSession('abc');
   document.getElementById('go-math').onclick=renderShvilim;
+  document.getElementById('go-care').onclick=()=>renderCare();
   holdToOpen(document.getElementById('parents'),renderParents);
 }
 function holdToOpen(el,fn){let t;const go=e=>{e.preventDefault();el.classList.add('holding');t=setTimeout(()=>{el.classList.remove('holding');fn()},1800)};const stop=()=>{clearTimeout(t);el.classList.remove('holding')};
   el.addEventListener('pointerdown',go);['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,stop));el.addEventListener('contextmenu',e=>e.preventDefault())}
 
 /* ---------- session engine ---------- */
-function runSession(kind,arg){const short=kind==='math';const sess={kind,arg,total:short?6:8,done:0,treats:0,breakAt:short?3:4,broke:false,last:null,seq:0};startClock();next(sess)}
+function runSession(kind,arg){const short=kind==='math',care=kind==='care';const sess={kind,arg,total:care?1:short?6:8,done:0,treats:0,breakAt:care?99:short?3:4,broke:false,last:null,seq:0};startClock();next(sess)}
 function next(sess){
   if(sess.done===sess.breakAt&&!sess.broke){sess.broke=true;return renderBreak(()=>next(sess))}
-  if(sess.done>=sess.total)return renderEnd(sess);
-  sess.kind==='times'?timesItem(sess):sess.kind==='math'?mathItem(sess):letterItem(sess);
+  if(sess.done>=sess.total)return sess.kind==='care'?careDone(sess):renderEnd(sess);
+  sess.kind==='times'?timesItem(sess):(sess.kind==='math'||sess.kind==='care')?mathItem(sess):letterItem(sess);
 }
 function earn(sess){S.treats++;sess.treats++;save();treatsBadge()}
 function finishItem(sess,html,speak){
-  const box=document.getElementById('after');box.innerHTML=html+`<button class="btn" id="nx">הבא ←</button>`;box.hidden=false;
+  const box=document.getElementById('after');box.innerHTML=html+`<button class="btn" id="nx">${sess.kind==='care'?'חזרה ל'+esc(pname())+' ←':'הבא ←'}</button>`;box.hidden=false;
   sess.done++;document.querySelectorAll('.pdot').forEach((d,i)=>d.classList.toggle('on',i<sess.done));
   if(speak)speak();anim(pick(['jump','dance','wiggle']),1800);hearts(2,T());
   const nx=document.getElementById('nx');nx.focus({preventScroll:true});nx.onclick=()=>next(sess);
@@ -1256,7 +1277,7 @@ function mathItem(sess){
     const step=item.steps[si];if(step.vis!==undefined)vis=step.vis;
     active=fields(step)[0]||null;inp={};wrong=0;tapped=new Set();
     app.innerHTML=`${topBar(true,sess)}<div class="card mcard">
-      <p class="eyebrow">${T0.title}</p>
+      <p class="eyebrow">${item.title||T0.title}</p>
       ${storyHTML(step)}
       <div class="vis" id="vis">${vis}</div>
       ${doneRecs.length?`<ul class="dsteps">${doneRecs.map(x=>`<li>✓ ${ltrMath(x)}</li>`).join('')}</ul>`:''}
@@ -1302,7 +1323,7 @@ function mathItem(sess){
     else{const at=answerText(step);hint={d:step.type==='choice'||step.type==='tap'?`התשובה היא: ${at.d}. לחצו עליה ונמשיך.`:`התשובה היא ${at.d}. כתבו אותה ונמשיך.`,s:`התשובה היא ${at.s}.`}}
     if(!hint)hint={d:'נסו שוב, לאט.',s:'נסו שוב, לאט.'};
     h.innerHTML=`<div class="helpcard"><p>${ltrMath(hint.d)}</p></div>`;if(hint.vis)document.getElementById('vis').innerHTML=hint.vis;
-    narrate([[hint.s||sp(hint.d),'he']],0)}
+    narrate(hint.parts||[[hint.s||sp(hint.d),'he']],0)}
   function right(step,shown){
     const at=answerText(step);doneRecs.push(step.rec||`${stripTags(step.q.d).length>60?'':step.q.d+' '}<b>${at.d}</b>`);
     if(step.after)vis=step.after;
@@ -1312,7 +1333,7 @@ function mathItem(sess){
     document.querySelectorAll('.copt,.tok').forEach(b=>b.disabled=true);
     const okS=step.ok?step.ok.s:'נכון!';
     si++;
-    if(si<item.steps.length){setTimeout(()=>{render();narrate([[okS,'he'],[item.steps[si].q.s,'he']],0)},step.ok?1600:700);return}
+    if(si<item.steps.length){const nq=item.steps[si];setTimeout(()=>{render();narrate((step.ok&&step.ok.parts||[[okS,'he']]).concat(nq.parts||[[nq.q.s,'he']]),0)},step.ok?1600:700);return}
     // the whole exercise is done
     const lvlUp=finishTopic(T0,st,used===0);earn(sess);
     const p=used===0?praise():praiseHelp();
@@ -1320,7 +1341,7 @@ function mathItem(sess){
       ()=>narrate([[okS,'he'],[p,'he']].concat(item.end&&item.end.s?[[item.end.s,'he']]:[]).concat(lvlUp?[['עלית שלב!','he']]:[]),0));
   }
   render();
-  narrate((item.story?[[sp(item.story),'he']]:[]).concat([[item.steps[0].q.s,'he']]));
+  narrate((item.story?[[sp(item.story),'he']]:[]).concat(item.steps[0].parts||[[item.steps[0].q.s,'he']]));
 }
 function finishTopic(T0,st,clean){
   if(clean){st.c++;st.s++}else{st.h++;st.s=0}
@@ -1340,6 +1361,104 @@ function renderShvilim(){
   app.innerHTML=h;bindTop();narrate(intro);
   app.querySelectorAll('.tp').forEach(b=>b.onclick=()=>runSession('math',b.dataset.id));
 }
+
+/* ======================= PET CARE GAME =======================
+   The pet has five needs that slowly drop over real hours. Every care action is a short mission
+   (1-3 steps) solved with the same step engine: fractions for the bowl, liters for the bath,
+   meters for the walk, English words for play, times tables for counting sheep. */
+const METERS=[['food','🍽️','אוכל',3],['clean','🛁','ניקיון',8],['fit','🦮','טיול',6],['fun','⚽','משחק',4],['rest','😴','שינה',6]];
+function meter(k){const m=(S.care||{})[k];if(!m)return 3;const rate=METERS.find(x=>x[0]===k)[3];return Math.max(0,Math.min(5,m.v-Math.floor((Date.now()-m.t)/36e5/rate)))}
+function setMeter(k){S.care=S.care||{};S.care[k]={v:5,t:Date.now()};save()}
+const CARE=[{id:'feed',m:'food',icon:'🍽️',label:'להאכיל'},{id:'bath',m:'clean',icon:'🛁',label:'לקלח'},{id:'walk',m:'fit',icon:'🦮',label:'לצאת לטיול'},{id:'play',m:'fun',icon:'⚽',label:'לשחק'},{id:'sleep',m:'rest',icon:'😴',label:'להשכיב לישון'}];
+const NEED={food:()=>PG('אני רעב!','אני רעבה!'),clean:()=>PG('אני מלוכלך…','אני מלוכלכת…'),fit:()=>'בא לי לצאת לטיול!',fun:()=>'משעמם לי… בואו נשחק!',rest:()=>PG('אני עייף…','אני עייפה…')};
+const THANK={feed:()=>`יאמי! ${PG('אני שבע','אני שבעה')} ומאושר${PG('','ת')}!`,bath:()=>`תודה! ${PG('אני נקי ומבריק','אני נקייה ומבריקה')}!`,walk:()=>'איזה טיול כיף! ראיתי ציפור!',play:()=>`הידד! ${PG('תפסתי','תפסתי')} את הכדור!`,sleep:()=>'לילה טוב… זזז…'};
+const CARE_ANIM={feed:['eat','🍖'],bath:['wiggle','🫧'],walk:['jump','🐾'],play:['spin','⚽'],sleep:['think','💤']};
+const FOODC='#B5793F',VITC='#4FB37A',WATC='#5AA9E6';
+const foodW=()=>({dog:'אוכל לכלבים',cat:'אוכל לחתולים',parrot:'זרעים'})[S.pet.type];
+function bowlSVG(parts,d){const id='bw'+rnd(1e9),shape='M15 30 H185 Q182 124 100 128 Q18 124 15 30 Z';let y=128,r='';
+  parts.forEach(p=>{const h=p.f*98;y-=h;r+=`<rect x="0" y="${y.toFixed(1)}" width="200" height="${h.toFixed(1)}" fill="${p.c}"/>`});
+  let lines='';for(let i=1;i<d;i++){const yy=128-98*i/d;lines+=`<line x1="0" x2="200" y1="${yy}" y2="${yy}" stroke="var(--ink)" stroke-opacity=".35" stroke-dasharray="5 5"/>`}
+  return `<div class="vstack"><svg viewBox="0 0 200 140" width="220" height="154" class="vfr" role="img" aria-label="קערה"><defs><clipPath id="${id}"><path d="${shape}"/></clipPath></defs><g clip-path="url(#${id})"><rect width="200" height="140" fill="var(--soft)"/>${r}${lines}</g><path d="${shape}" fill="none" stroke="var(--ink)" stroke-width="4"/></svg>
+   <div class="legend"><span><i class="lg" style="background:${FOODC}"></i>${foodW()}</span><span><i class="lg" style="background:${VITC}"></i>ויטמינים</span><span><i class="lg" style="background:${WATC}"></i>מים</span></div></div>`}
+function bathSVG(f,label){const id='bt'+rnd(1e9),shape='M10 40 H230 V70 Q230 120 180 122 H60 Q10 120 10 70 Z',top=122-82*f;
+  return `<svg viewBox="0 0 240 150" width="250" height="156" class="vfr" role="img" aria-label="אמבטיה"><defs><clipPath id="${id}"><path d="${shape}"/></clipPath></defs>
+   <g clip-path="url(#${id})"><rect width="240" height="150" fill="var(--soft)"/><rect x="0" y="${top}" width="240" height="${150-top}" fill="${WATC}"/></g>
+   <path d="${shape}" fill="none" stroke="var(--ink)" stroke-width="4"/><path d="M200 40 V12 H180" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
+   <rect x="40" y="122" width="10" height="16" fill="var(--ink)"/><rect x="190" y="122" width="10" height="16" fill="var(--ink)"/>
+   ${label?`<text x="120" y="${f>.45?top+24:top-8}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">${label}</text>`:''}${f>=1?'<text x="120" y="30" text-anchor="middle" font-size="22">🫧🫧🫧</text>':''}</svg>`}
+function pathSVG(f,label){const x=20+f*250;return `<svg viewBox="0 0 300 90" width="300" height="90" class="vfr" role="img" aria-label="מסלול">
+   <path d="M20 60 Q90 20 150 55 T280 50" fill="none" stroke="var(--line)" stroke-width="10" stroke-linecap="round"/>
+   <text x="282" y="44" font-size="26" text-anchor="middle">🌳</text><text x="${x}" y="${f>=1?40:62}" font-size="24" text-anchor="middle">🐾</text>
+   ${label?`<text x="150" y="86" text-anchor="middle" font-size="14" fill="var(--muted)">${label}</text>`:''}</svg>`}
+const sheep=(k,n)=>`<div class="sheep" dir="ltr">${[...Array(k)].map(()=>`<div>${'🐑'.repeat(n)}</div>`).join('')}</div>`;
+// English words for the missions: [word, Hebrew, emoji, look-alike distractors]
+const EN_BATH=[['soap','סבון','🧼',['soup','sock','sun']],['duck','ברווז','🦆',['dock','deck','dog']],['tub','אמבטיה','🛁',['tab','cub','tip']],['wet','רטוב','💧',['web','net','vet']]];
+const EN_WALK=[['run','לרוץ','🏃',['sun','rug','ran']],['park','פארק','🌳',['bark','pack','part']],['tree','עץ','🌳',['three','free','true']],['bus','אוטובוס','🚌',['bud','bug','but']]];
+function enStep(set){const [w,heW,emo,dis]=pick(set);const opts=shuffle([w,...shuffle(dis).slice(0,2)]).map(x=>({v:x,d:`<span class="en" dir="ltr">${x}</span>`,s:x}));
+  return {type:'choice',q:{d:`ועכשיו באנגלית: איזו מילה היא "${heW}" ${emo}?`,s:`ועכשיו באנגלית: איזו מילה היא ${heW}?`},a:w,opts,
+    hints:[{d:`הקשיבו למילה: <span class="en" dir="ltr">${w}</span> מתחילה ב-<b class="en">${w[0]}</b>.`,parts:[['הקשיבו למילה','he'],[w,'en'],[`${w[0]}.`,'en']]},{d:'הקשיבו לאותיות אחת אחת.',parts:[[w,'en'],[w.split('').join('. ')+'.','en']]}],
+    ok:{d:`נכון! <span class="en" dir="ltr">${w}</span> = ${heW}`,s:`נכון! ${heW}`,parts:[['נכון!','he'],[w,'en']]}}}
+TOPIC['care-feed']={id:'care-feed',title:'ארוחה',gen(l){const pn=pname(),fw=foodW();
+  if(l<2){const d=l===0?pick([3,4]):pick([4,5,6,8]),a=l===0?d-1:ri(1,d-1);
+    const steps=[{type:'frac',q:{d:`הקערה של ${pn} צריכה להתמלא עד הסוף. שמנו בה ${frH(a,d)} ${fw}. איזה חלק מהקערה נמלא בוויטמינים?`,s:`הקערה של ${pn} צריכה להתמלא עד הסוף. שמנו בה ${fracW(a,d)} ${fw}. איזה חלק מהקערה נמלא בוויטמינים?`},
+      a:{n:d-a,d},equiv:true,vis:bowlSVG([{f:a/d,c:FOODC}],d),after:bowlSVG([{f:a/d,c:FOODC},{f:(d-a)/d,c:VITC}],d),
+      hints:[H(`קערה מלאה היא שלם אחד, כלומר ${d} ${plur(d)}. כמה ${plur(d)} עוד ריקים?`),H(`${d} − ${a} = ${d-a}. למעלה ${d-a}, למטה ${d}.`)],ok:H('הקערה מלאה!')}];
+    if(l===0)steps.push({type:'num',q:{d:`כל ${frH(1,d)} קערה זה כוס אחת. כמה כוסות ${fw} שמנו?`,s:`כל ${fracW(1,d)} קערה זה כוס אחת. כמה כוסות ${fw} שמנו?`},a:a,hints:[H('ספרו את החלקים החומים בקערה.')]});
+    else{const k=pick([2,3,4,5]),N=k*ri(3,8);steps.push({type:'num',q:{d:`בשק יש ${N} כוסות ${fw}. ${pn} ${PG('אוכל','אוכלת')} כל שבוע ${frH(1,k)} מהשק. כמה כוסות זה?`,s:`בשק יש ${N} כוסות ${fw}. ${pn} ${PG('אוכל','אוכלת')} כל שבוע ${fracW(1,k)} מהשק. כמה כוסות זה?`},a:N/k,vis:dotGroups(N,N/k),hints:[H(`${fracW(1,k)} מ-${N}: מחלקים את ${N} ל-${k} קבוצות שוות.`),H(`${N} : ${k} = ?`)]})}
+    return {title:`ארוחה ל${pn}`,steps,end:H('')}}
+  const d=pick([2,3,4]),D=2*d,a=ri(1,d-1);let b=ri(1,Math.max(1,D-2*a-1));if(2*a+b>=D)b=1;const empty=D-2*a-b;
+  return {title:`ארוחה ל${pn}`,vis:bowlSVG([{f:a/d,c:FOODC},{f:b/D,c:VITC}],D),steps:[
+    {type:'num',q:{d:`ב${'קערה'} יש ${frH(a,d)} ${fw} ו-${frH(b,D)} ויטמינים. קודם נהפוך את ${frH(a,d)} ל${plur(D)}: כמה ${plur(D)} זה?`,s:`בקערה יש ${fracW(a,d)} ${fw} ו${fracW(b,D)} ויטמינים. קודם נהפוך ${fracW(a,d)} ל${plur(D)}. כמה ${plur(D)} זה?`},a:2*a,hints:[H(`${d} × 2 = ${D}, אז גם ${a} × 2.`)]},
+    {type:'frac',q:Q(`איזה חלק מהקערה עוד ריק? את החלק הזה נמלא במים.`),a:{n:empty,d:D},equiv:true,after:bowlSVG([{f:a/d,c:FOODC},{f:b/D,c:VITC},{f:empty/D,c:WATC}],D),
+     hints:[H(`קערה מלאה היא ${D} ${plur(D)}. כבר יש ${2*a} + ${b}. כמה חסר?`),H(`${D} − ${2*a} − ${b} = ${empty}`)],ok:H('הקערה מלאה!')}],end:H('')}}};
+TOPIC['care-bath']={id:'care-bath',title:'מקלחת',gen(l){const pn=pname();let steps;
+  if(l===0){const C=ri(4,9)*10,W=ri(1,C/10-2)*10+ri(1,9);
+    steps=[{type:'num',q:Q(`באמבטיה יש מקום ל-${C} ליטר. כבר יש בה ${W} ליטר. כמה ליטר עוד צריך להוסיף?`),a:C-W,vis:bathSVG(W/C,`${W} ליטר`),after:bathSVG(1,`${C} ליטר`),
+      hints:[H('מה שצריך, פחות מה שכבר יש – זה חיסור.'),H(`${C} − ${W} = ?`)],ok:H('האמבטיה מלאה!')}]}
+  else if(l===1){const b=ri(4,9),k=ri(3,8),need=b*k,W=ri(5,30),C=W+need;
+    steps=[{type:'num',q:Q(`באמבטיה יש מקום ל-${C} ליטר, וכבר יש בה ${W} ליטר. כמה ליטר חסר?`),a:need,vis:bathSVG(W/C,`${W} ליטר`),hints:[H(`${C} − ${W} = ?`)]},
+      {type:'num',q:Q(`ממלאים בדלי של ${b} ליטר. כמה דליים צריך כדי להוסיף ${need} ליטר?`),a:k,after:bathSVG(1,`${C} ליטר`),hints:[H(`כמה פעמים ${b} נכנס ב-${need}? חילוק.`),H(`${need} : ${b} = ?`)],ok:H('האמבטיה מלאה!')}]}
+  else{const C=ri(3,9)*12,q=pick([2,3,4]);
+    steps=[{type:'num',q:{d:`כשהאמבטיה מלאה יש בה ${C} ליטר. עכשיו היא מלאה רק ב-${frH(1,q)}. כמה ליטר יש בה?`,s:`כשהאמבטיה מלאה יש בה ${C} ליטר. עכשיו היא מלאה רק ב${fracW(1,q)}. כמה ליטר יש בה?`},a:C/q,vis:bathSVG(1/q),hints:[H(`מחלקים את ${C} ל-${q} חלקים שווים.`),H(`${C} : ${q} = ?`)]},
+      {type:'num',q:Q(`כמה ליטר עוד צריך כדי שהאמבטיה תהיה מלאה?`),a:C-C/q,after:bathSVG(1,`${C} ליטר`),hints:[H(`${C} − ${C/q} = ?`)],ok:H('האמבטיה מלאה!')}]}
+  steps.push(enStep(EN_BATH));return {title:`מקלחת ל${pn}`,steps,end:H('')}}};
+TOPIC['care-walk']={id:'care-walk',title:'טיול',gen(l){const pn=pname();let steps;
+  if(l===0){const D=ri(4,9)*100,w=ri(1,D/100-1)*100+ri(1,9)*10;
+    steps=[{type:'num',q:Q(`הפארק במרחק ${D} מטר מהבית. כבר הלכנו ${w} מטר. כמה מטר נשארו?`),a:D-w,vis:pathSVG(w/D,`${w} מתוך ${D} מטר`),after:pathSVG(1,'הגענו!'),hints:[H('כל הדרך, פחות מה שכבר הלכנו.'),H(`${D} − ${w} = ?`)],ok:H('הגענו לפארק!')}]}
+  else if(l===1){const r=ri(2,5)*50,k=ri(2,5);
+    steps=[{type:'num',q:Q(`סיבוב אחד בפארק הוא ${r} מטר. ${pn} ${PG('רץ','רצה')} ${k} סיבובים. כמה מטר ${PG('רץ','רצה')}?`),a:r*k,vis:pathSVG(.5),after:pathSVG(1,'כל הכבוד!'),hints:[H(`${k} פעמים ${r} – כפל.`),H(`${r} × ${k}: קודם ${r/10} × ${k}, ומוסיפים אפס.`)]}]}
+  else{const N=ri(1200,4800);
+    steps=[{type:'num',q:Q(`היום הלכנו ${fmt(N)} מטר. עגלו למאות: בערך כמה מטר הלכנו?`),a:Math.round(N/100)*100,vis:numLine(Math.floor(N/100)*100,Math.floor(N/100)*100+100,N),after:pathSVG(1,'כל הכבוד!'),hints:[H('בין אילו מאות שלמות המספר נמצא? לאיזו הוא קרוב יותר?')]}]}
+  steps.push(enStep(EN_WALK));return {title:`טיול עם ${pn}`,steps,end:H('')}}};
+TOPIC['care-play']={id:'care-play',title:'משחק',gen(l){const pn=pname();
+  const pool=wordPool(),[w,emo]=pick(pool);
+  const others=l===0?shuffle(WORDS.filter(x=>x[0][0]!==w[0]&&x[0]!==w)).slice(0,2):shuffle(WORDS.filter(x=>x[0]!==w&&x[0].slice(1)===w.slice(1))).concat(shuffle(WORDS.filter(x=>x[0]!==w))).filter((x,i,arr)=>arr.findIndex(y=>y[0]===x[0])===i).slice(0,2);
+  const opts=shuffle([[w,emo],...others]).map(x=>({v:x[0],d:`<span class="en" dir="ltr">${x[0]}</span>`,s:x[0]}));
+  const k=ri(2,5),n=ri(2,9);
+  return {title:`משחק עם ${pn}`,steps:[
+    {type:'choice',q:{d:`${pn} ${PG('מביא','מביאה')} צעצוע ${emo}. הקשיבו: איזו מילה שמעתם?`,s:''},parts:[[`${pn} ${PG('מביא','מביאה')} צעצוע. הקשיבו: איזו מילה שמעתם?`,'he'],[w,'en']],a:w,opts,
+     hints:[{d:`המילה מתחילה ב-<b class="en">${w[0]}</b>.`,parts:[[w,'en'],[`${w[0]}.`,'en']]},{d:'הקשיבו לאותיות אחת אחת.',parts:[[w,'en'],[w.split('').join('. ')+'.','en']]}],ok:{d:`נכון! <span class="en" dir="ltr">${w}</span> ${emo}`,s:'נכון!',parts:[['נכון!','he'],[w,'en']]}},
+    {type:'num',q:Q(`${pn} ${PG('תפס','תפסה')} את הכדור ${k} פעמים בכל סיבוב, ושיחקנו ${n} סיבובים. כמה פעמים ${PG('תפס','תפסה')}? כמה זה ${n} × ${k}?`),a:n*k,
+     hints:[H(`לוח הכפל של ${k}.`),H(`ספרו בקפיצות של ${k}, ${n} פעמים.`)],ok:H('הידד!')}],end:H('')}}};
+TOPIC['care-sleep']={id:'care-sleep',title:'שינה',gen(l){const pn=pname(),tabs=[[2,3,4,5],[2,3,4,5,6,7,8,9],[6,7,8,9]][l];
+  const mk=()=>{const n=pick(tabs),k=pickK(n,null);return {k,n}};const f1=mk();let f2;do{f2=mk()}while(f2.k===f1.k&&f2.n===f1.n);
+  const st=({k,n},i)=>({type:'num',q:Q(`${i?'עוד לא נרדמנו… ':''}${pn} ${PG('סופר','סופרת')} כבשים: ${k} שורות, ובכל שורה ${n} כבשים. כמה זה ${k} × ${n}?`),a:k*n,
+    hints:[H('הנה הכבשים. ספרו שורה אחרי שורה.',sheep(k,n)),H(`ספרו בקפיצות של ${n}: ${[...Array(k)].map((_,j)=>(j+1)*n).slice(0,Math.max(1,k-1)).join(', ')}…`)]});
+  return {title:`לילה טוב, ${pn}`,vis:'<div class="moon">🌙 ✨ 💤</div>',steps:[st(f1,0),st(f2,1)],end:H('')}}};
+
+function renderCare(done){
+  stopClock();const pn=pname(),low=METERS.map(m=>[m[0],meter(m[0])]).sort((a,b)=>a[1]-b[1])[0];
+  let line=done?THANK[done]():low[1]<=2?NEED[low[0]]():`${PG('אני מרגיש','אני מרגישה')} מצוין! אפשר לשחק איתי.`;
+  app.innerHTML=`${topBar(true)}<h1>הבית של ${esc(pn)}</h1>
+   <section class="room"><div class="stage">${petEl()}<div class="bubble" id="bubble">${esc(line)}</div></div></section>
+   <div class="meters">${METERS.map(([k,ic,lb])=>{const v=meter(k);return `<div class="mtr ${v<=1?'low':''}" aria-label="${lb}: ${v} מתוך 5"><span class="mic">${ic}</span><span class="mbar">${[0,1,2,3,4].map(i=>`<i class="${i<v?'on':''}"></i>`).join('')}</span><small>${lb}</small></div>`}).join('')}</div>
+   <div class="cares">${CARE.map(c=>{const v=meter(c.m);return `<button class="care ${v<=2?'need':''}" data-id="${c.id}"><span class="cic">${c.icon}</span><b>${c.label}</b><small>${v<=2?'צריך עכשיו!':v>=5?'מלא':'&nbsp;'}</small></button>`}).join('')}</div>
+   <p class="note center">כל טיפול הוא משימה קטנה: תרגיל, שבר או מילה באנגלית.</p>`;
+  bindTop();
+  if(done){const [a,ch]=CARE_ANIM[done];anim(a,2600);hearts(4,ch);narrate(line,0)}else narrate(`הַבַּיִת שֶׁל ${pn}. ${line} מָה נַעֲשֶׂה?`);
+  app.querySelectorAll('.care').forEach(b=>b.onclick=()=>runSession('care','care-'+b.dataset.id));
+}
+function careDone(sess){const id=sess.arg.replace('care-','');setMeter(CARE.find(c=>c.id===id).m);S.rounds++;save();renderCare(id)}
 
 /* ---------- boot ---------- */
 if(!S.topics)S.topics={};
