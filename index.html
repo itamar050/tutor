@@ -109,7 +109,7 @@ button{font:inherit;color:inherit}
 .topic-art{font-size:44px;font-weight:800;color:var(--accent);line-height:1.2}
 .topic b{font-size:22px}
 .topic small{color:var(--muted);font-size:16px}
-.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:12px;width:100%}
 .pick{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;border-radius:24px;border:3px solid var(--line);background:var(--surface);cursor:pointer;font-weight:700;font-size:20px}
 .pick[aria-pressed="true"]{border-color:var(--accent);background:var(--warn-soft)}
 .pick .pet{width:100%}
@@ -500,16 +500,30 @@ function heText(t){
   return t.replace(/[\u05D0-\u05EA\u0591-\u05C7]+/g,w=>FULL[w]||plain(w)).replace(/\s+/g,' ').trim();
 }
 function sentences(t){return String(t).replace(/…/g,',').split(/(?<=[.!?:])\s+/).map(x=>x.trim()).filter(x=>x&&/[\p{L}\p{N}]/u.test(x))}
+// iPad/iPhone allow speech only after it was started once directly inside a tap: unlock on the first touch
+let speechReady=false;
+function unlockSpeech(){if(speechReady||!('speechSynthesis' in window))return;
+  try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);speechSynthesis.resume();speechReady=true;loadVoices()}catch(e){}}
+['pointerdown','touchend','keydown','click'].forEach(ev=>addEventListener(ev,unlockSpeech,{capture:true,passive:true}));
 function say(parts){
   if(!S.sound||!('speechSynthesis' in window))return;
-  try{speechSynthesis.cancel();
-    for(const [t,l] of parts){const lang=l==='en'?'en-US':'he-IL';const c=chooseVoice(lang);
-      if(l==='he'&&!c)continue; // no Hebrew voice on this device: text stays on screen
+  try{if(!voices.length)loadVoices();
+    // Chrome sometimes drops speech that starts in the same moment as cancel(): wait a beat after cancelling
+    const busy=speechSynthesis.speaking||speechSynthesis.pending;if(busy)speechSynthesis.cancel();speechSynthesis.resume();
+    const go=()=>{for(const [t,l] of parts){const lang=l==='en'?'en-US':'he-IL';const c=chooseVoice(lang);
       // one utterance per sentence: engines often run sentences together, a separate utterance always pauses
       for(const part of sentences(l==='he'?heText(t):t)){
-        const u=new SpeechSynthesisUtterance(part);u.lang=lang;
-        if(c){u.voice=c.v;u.pitch=c.pitch}u.rate=l==='en'?0.78:0.92;speechSynthesis.speak(u)}}
+        const u=new SpeechSynthesisUtterance(part);u.lang=lang; // no Hebrew voice listed: still ask for he-IL, many devices have one anyway
+        if(c){u.voice=c.v;u.pitch=c.pitch}u.rate=l==='en'?0.78:0.92;speechSynthesis.speak(u)}}};
+    busy?setTimeout(go,90):go();
   }catch(e){}
+}
+function speechDiag(){
+  if(!('speechSynthesis' in window))return '<b>הדפדפן הזה לא יודע להקריא.</b> זה קורה בעיקר בתוך אפליקציות (למשל כשפותחים את הקישור מתוך אפליקציה). פתחו את הקישור ישירות ב-Chrome או ב-Safari.';
+  if(!voices.length)loadVoices();const heV=langVoices('he-IL'),enV=langVoices('en-US');
+  return `קולות במכשיר: ${voices.length}. עברית: ${heV.length?heV.map(v=>esc(v.name)).slice(0,3).join(', '):'<b>אין</b>'}. אנגלית: ${enV.length?enV.length+' קולות':'<b>אין</b>'}.`+
+   (voices.length?'':' (אם כתוב 0, לחצו "בדיקה" ואז פתחו שוב את פינת ההורים.)')+
+   ' אם לא שומעים כלום: בדקו שהשמע לא מושתק (באייפד – גם מתג השקט ועוצמת הקול), ושהכפתור 🔊 למעלה דולק.';
 }
 const he=t=>say([[t,'he']]);
 const en=t=>say([[t,'en']]);
@@ -554,6 +568,29 @@ const PETS={
   <path d="M94 116 L106 116 L100 123 Z" fill="#E8798D"/>
   <path d="M100 123 Q94 132 88 128 M100 123 Q106 132 112 128" stroke="#3A3F48" stroke-width="2.6" fill="none" stroke-linecap="round"/>
   <path d="M70 118 L40 112 M70 124 L42 128 M130 118 L160 112 M130 124 L158 128" stroke="#3A3F48" stroke-width="2" stroke-linecap="round"/>`},
+ rabbit:{m:'ארנב',f:'ארנבת',treat:'🥕',names:['במבי','שוקי','לבנה','קוקי'],svg:`
+  <circle class="tail" cx="150" cy="166" r="15" fill="#FFFFFF" stroke="#D9D2CC" stroke-width="2"/>
+  <ellipse cx="100" cy="166" rx="50" ry="26" fill="#E9E4DF"/>
+  <ellipse cx="78" cy="50" rx="15" ry="42" fill="#E9E4DF" transform="rotate(-10 78 50)"/><ellipse cx="122" cy="50" rx="15" ry="42" fill="#E9E4DF" transform="rotate(10 122 50)"/>
+  <ellipse cx="78" cy="52" rx="7" ry="30" fill="#F6B9C6" transform="rotate(-10 78 52)"/><ellipse cx="122" cy="52" rx="7" ry="30" fill="#F6B9C6" transform="rotate(10 122 52)"/>
+  <circle cx="100" cy="112" r="48" fill="#F4F0EC"/>
+  <circle cx="82" cy="104" r="7" fill="#2A1E1A"/><circle cx="118" cy="104" r="7" fill="#2A1E1A"/><circle cx="84" cy="101" r="2.3" fill="#fff"/><circle cx="120" cy="101" r="2.3" fill="#fff"/>
+  <circle cx="72" cy="124" r="8" fill="#F6B9C6" opacity=".6"/><circle cx="128" cy="124" r="8" fill="#F6B9C6" opacity=".6"/>
+  <path d="M95 117 L105 117 L100 123 Z" fill="#E8798D"/>
+  <path d="M100 123 Q94 131 88 128 M100 123 Q106 131 112 128" stroke="#5A4A44" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <rect x="95" y="127" width="10" height="9" rx="2" fill="#fff" stroke="#D9D2CC"/>`},
+ horse:{m:'סוס',f:'סוסה',treat:'🍎',names:['ברק','סופה','קינמון','רוח'],svg:`
+  <path class="tail" d="M148 160 Q186 150 176 192" stroke="#4A2C1A" stroke-width="13" fill="none" stroke-linecap="round"/>
+  <ellipse cx="100" cy="174" rx="52" ry="22" fill="#9B5E34"/>
+  <path d="M68 44 Q56 84 64 124 L82 124 Q76 84 84 48 Z" fill="#4A2C1A"/>
+  <path d="M76 36 L84 8 L95 36 Z" fill="#9B5E34"/><path d="M105 36 L116 8 L124 36 Z" fill="#9B5E34"/>
+  <rect x="66" y="30" width="68" height="112" rx="34" fill="#B36F3F"/>
+  <path d="M100 44 L108 90 L100 100 L92 90 Z" fill="#F4E7D7"/>
+  <circle cx="80" cy="72" r="7" fill="#1E1E1E"/><circle cx="120" cy="72" r="7" fill="#1E1E1E"/><circle cx="82" cy="69" r="2.3" fill="#fff"/><circle cx="122" cy="69" r="2.3" fill="#fff"/>
+  <ellipse cx="100" cy="124" rx="31" ry="20" fill="#D9A47A"/>
+  <ellipse cx="90" cy="124" rx="4" ry="6" fill="#4A2C1A"/><ellipse cx="110" cy="124" rx="4" ry="6" fill="#4A2C1A"/>
+  <path d="M90 136 Q100 142 110 136" stroke="#4A2C1A" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M82 32 Q100 16 118 32 Q105 40 100 52 Q95 40 82 32 Z" fill="#4A2C1A"/>`},
  parrot:{m:'תוכי',f:'תוכית',treat:'🌻',names:['קיווי','סאני','צ׳יקו','רייבו'],svg:`
   <path class="tail" d="M100 180 L88 198 M100 180 L100 200 M100 180 L112 198" stroke="#2A7FD6" stroke-width="9" stroke-linecap="round"/>
   <path d="M84 32 Q90 6 100 30 Q108 4 116 32" fill="#E84545"/>
@@ -627,7 +664,7 @@ function renderPetPick(){
   app.innerHTML=`<div class="card"><h1>מי יהיה החבר שלך?</h1><p>החבר ילמד איתך, יאכל חטיפים ש${K('תרוויחי','תרוויח')}, וילמד טריקים חדשים.</p>
     <div class="choices">${Object.keys(PETS).map(k=>`<button class="pick" data-t="${k}"><div class="pet idle">${petSVG(k)}</div>${PETS[k].m}</button>`).join('')}</div></div>`;
   app.querySelectorAll('.pick').forEach(b=>b.onclick=()=>renderName(b.dataset.t));
-  narrate(`מִי יִהְיֶה הֶחָבֵר ${K('שֶׁלָּךְ','שֶׁלְּךָ')}? כֶּלֶב, חָתוּל, אוֹ תּוּכִּי?`);
+  narrate(`מִי יִהְיֶה הֶחָבֵר ${K('שֶׁלָּךְ','שֶׁלְּךָ')}? כֶּלֶב, חָתוּל, אַרְנָב, סוּס, אוֹ תּוּכִּי?`);
 }
 function renderName(type){
   const P=PETS[type];let g='m';
@@ -946,6 +983,7 @@ function renderParents(){
     <div class="setrow"><span>${esc(pname())} הוא/היא</span>${seg('s-pet',S.pet.g||'m',['m',PETS[S.pet.type].m],['f',PETS[S.pet.type].f])}</div>
     <div class="setrow"><span>הקול שמקריא</span>${seg('s-vg',wantG(),['f','אישה'],['m','גבר'])}</div>
     <div class="setrow"><span>הגייה בעברית</span>${seg('s-pron',pron(),['plain','רגילה'],['niqqud','עם ניקוד'])}</div>
+    <p class="note" id="sdiag">${speechDiag()}</p>
     <div class="setrow"><label for="v-he">קול בעברית</label><select id="v-he" class="vsel">${vopts('he-IL')}</select><button class="btn ghost sm" id="t-he">בדיקה</button></div>
     <div class="setrow"><label for="v-en">קול באנגלית</label><select id="v-en" class="vsel">${vopts('en-US')}</select><button class="btn ghost sm" id="t-en">בדיקה</button></div>
     <p class="note">כשאין במכשיר קול בגוף שבחרתם, האפליקציה משנה את גובה הצליל של הקול הקיים. קול ייעודי נשמע טוב יותר. אם ההגייה בעברית נשמעת שבורה (למשל "שבעה" במקום "שבע"), כדאי לנסות את שתי אפשרויות ההגייה עם כפתור הבדיקה ולבחור את מה שנשמע טוב יותר. מנועי קול שונים מתמודדים עם ניקוד באופן שונה.</p>
@@ -967,7 +1005,7 @@ function renderParents(){
   bindSeg('s-vg',v=>{S.voice=Object.assign({},S.voice||{},{g:v,he:'',en:''});document.getElementById('v-he').innerHTML=vopts('he-IL');document.getElementById('v-en').innerHTML=vopts('en-US');say([['שָׁלוֹם! כָּכָה נִשְׁמָע הַקּוֹל הַזֶּה.','he'],['Hello! This is my voice.','en']])});
   bindSeg('s-pron',v=>{S.pron=v;save();document.getElementById('t-he').click()});
   ['he','en'].forEach(k=>{document.getElementById('v-'+k).onchange=e=>{S.voice=Object.assign({g:wantG()},S.voice||{},{[k]:e.target.value});save()};
-    document.getElementById('t-'+k).onclick=()=>say(k==='he'?[[`שָׁלוֹם! 7 כָּפוּל 8 זֶה 56. ${K('הִרְוַחְתְּ','הִרְוַחְתָּ')} שְׁלוֹשָׁה חֲטִיפִים. ${K('בּוֹאִי','בּוֹא')} נִלְמַד יַחַד!`,'he']]:[['b, as in ball. d, as in dog.','en']])});
+    document.getElementById('t-'+k).onclick=()=>{setTimeout(()=>{const d=document.getElementById('sdiag');if(d)d.innerHTML=speechDiag()},800);say(k==='he'?[[`שָׁלוֹם! 7 כָּפוּל 8 זֶה 56. ${K('הִרְוַחְתְּ','הִרְוַחְתָּ')} שְׁלוֹשָׁה חֲטִיפִים. ${K('בּוֹאִי','בּוֹא')} נִלְמַד יַחַד!`,'he']]:[['b, as in ball. d, as in dog.','en']])}});
   const r=document.getElementById('reset');let armed=false;
   r.onclick=()=>{if(!armed){armed=true;r.textContent='בטוח? ללחוץ שוב כדי למחוק הכול';setTimeout(()=>{armed=false;r.textContent='איפוס כל ההתקדמות'},4000);return}
     S=fresh();save();renderStart()};
@@ -1466,7 +1504,7 @@ const NEED={food:()=>PG('אני רעב!','אני רעבה!'),clean:()=>PG('אנ�
 const THANK={feed:()=>`יאמי! ${PG('אני שבע','אני שבעה')} ומאושר${PG('','ת')}!`,bath:()=>`תודה! ${PG('אני נקי ומבריק','אני נקייה ומבריקה')}!`,walk:()=>'איזה טיול כיף! ראיתי ציפור!',play:()=>`הידד! ${PG('תפסתי','תפסתי')} את הכדור!`,sleep:()=>'לילה טוב… זזז…'};
 const CARE_ANIM={feed:['eat','🍖'],bath:['wiggle','🫧'],walk:['jump','🐾'],play:['spin','⚽'],sleep:['think','💤']};
 const FOODC='#B5793F',VITC='#4FB37A',WATC='#5AA9E6';
-const foodW=()=>({dog:'אוכל לכלבים',cat:'אוכל לחתולים',parrot:'זרעים'})[S.pet.type];
+const foodW=()=>({dog:'אוכל לכלבים',cat:'אוכל לחתולים',parrot:'זרעים',rabbit:'מזון לארנבים',horse:'שיבולת שועל'})[S.pet.type];
 function bowlSVG(parts,d){const id='bw'+rnd(1e9),shape='M15 30 H185 Q182 124 100 128 Q18 124 15 30 Z';let y=128,r='';
   parts.forEach(p=>{const h=p.f*98;y-=h;r+=`<rect x="0" y="${y.toFixed(1)}" width="200" height="${h.toFixed(1)}" fill="${p.c}"/>`});
   let lines='';for(let i=1;i<d;i++){const yy=128-98*i/d;lines+=`<line x1="0" x2="200" y1="${yy}" y2="${yy}" stroke="var(--ink)" stroke-opacity=".35" stroke-dasharray="5 5"/>`}
