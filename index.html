@@ -316,13 +316,31 @@ function chooseVoice(lang){
   const g=vGender(v)||'f'; // unknown voices are usually female
   return {v,pitch:g===want?1:(want==='m'?0.75:1.2)};
 }
+// Hebrew pronunciation mode, chosen by ear in the parent corner:
+// 'plain' (default): no niqqud, digits left as digits - most engines read these well
+// 'niqqud': niqqud on every word and numbers spelled out - better on engines that honour niqqud
+const pron=()=>S.pron||'plain';
+// plain mode needs full spelling (כתיב מלא): a vocalized word maps back to its LEX key, or to an entry here
+const FULL={};
+Object.entries(LEX).forEach(([k,v])=>{FULL[v]=k});
+`אִתְּךָ:איתך אִתָּךְ:איתך הִרְוַחְתְּ:הרווחת הִרְוַחְתָּ:הרווחת הָרַגְלַיִם:הרגליים וְלִסְפֹּר:ולספור יִקְפֹּץ:יקפוץ תִּקְפֹּץ:תקפוץ
+יָדַיִם:ידיים כַּפַּיִם:כפיים לִמְתֹּחַ:למתוח לִרְקֹד:לרקוד לַעֲמֹד:לעמוד סִבּוּבִים:סיבובים תַּרְוִיחִי:תרוויחי תַּרְוִיחַ:תרוויח שְׁתַּיִם:שתיים`
+.split(/\s+/).forEach(p=>{const i=p.indexOf(':');if(i>0)FULL[p.slice(0,i)]=p.slice(i+1)});
+function heText(t){
+  t=String(t).replace(EMO,'');
+  if(pron()==='niqqud')return voc(t);
+  return t.replace(/[\u05D0-\u05EA\u0591-\u05C7]+/g,w=>FULL[w]||plain(w)).replace(/\s+/g,' ').trim();
+}
+function sentences(t){return String(t).replace(/…/g,',').split(/(?<=[.!?:])\s+/).map(x=>x.trim()).filter(x=>x&&/[\p{L}\p{N}]/u.test(x))}
 function say(parts){
   if(!S.sound||!('speechSynthesis' in window))return;
   try{speechSynthesis.cancel();
     for(const [t,l] of parts){const lang=l==='en'?'en-US':'he-IL';const c=chooseVoice(lang);
       if(l==='he'&&!c)continue; // no Hebrew voice on this device: text stays on screen
-      const u=new SpeechSynthesisUtterance(l==='he'?voc(t):t);u.lang=lang;
-      if(c){u.voice=c.v;u.pitch=c.pitch}u.rate=l==='en'?0.78:0.92;speechSynthesis.speak(u)}
+      // one utterance per sentence: engines often run sentences together, a separate utterance always pauses
+      for(const part of sentences(l==='he'?heText(t):t)){
+        const u=new SpeechSynthesisUtterance(part);u.lang=lang;
+        if(c){u.voice=c.v;u.pitch=c.pitch}u.rate=l==='en'?0.78:0.92;speechSynthesis.speak(u)}}
   }catch(e){}
 }
 const he=t=>say([[t,'he']]);
@@ -741,9 +759,10 @@ function renderParents(){
     <div class="setrow"><span>פונים אל</span>${seg('s-kid',S.kid,['f','בת'],['m','בן'])}</div>
     <div class="setrow"><span>${esc(pname())} הוא/היא</span>${seg('s-pet',S.pet.g||'m',['m',PETS[S.pet.type].m],['f',PETS[S.pet.type].f])}</div>
     <div class="setrow"><span>הקול שמקריא</span>${seg('s-vg',wantG(),['f','אישה'],['m','גבר'])}</div>
+    <div class="setrow"><span>הגייה בעברית</span>${seg('s-pron',pron(),['plain','רגילה'],['niqqud','עם ניקוד'])}</div>
     <div class="setrow"><label for="v-he">קול בעברית</label><select id="v-he" class="vsel">${vopts('he-IL')}</select><button class="btn ghost sm" id="t-he">בדיקה</button></div>
     <div class="setrow"><label for="v-en">קול באנגלית</label><select id="v-en" class="vsel">${vopts('en-US')}</select><button class="btn ghost sm" id="t-en">בדיקה</button></div>
-    <p class="note">כשאין במכשיר קול בגוף שבחרתם, האפליקציה משנה את גובה הצליל של הקול הקיים. קול ייעודי נשמע טוב יותר. ההקראה בעברית מוסיפה ניקוד ומקריאה מספרים כמו בכיתה ("שלוש כפול ארבע").</p>
+    <p class="note">כשאין במכשיר קול בגוף שבחרתם, האפליקציה משנה את גובה הצליל של הקול הקיים. קול ייעודי נשמע טוב יותר. אם ההגייה בעברית נשמעת שבורה (למשל "שבעה" במקום "שבע"), כדאי לנסות את שתי אפשרויות ההגייה עם כפתור הבדיקה ולבחור את מה שנשמע טוב יותר. מנועי קול שונים מתמודדים עם ניקוד באופן שונה.</p>
     ${noHe?'<p class="note"><b>במכשיר הזה לא נמצא קול בעברית</b>, ולכן ההוראות מוצגות כטקסט בלבד. ב־Windows: הגדרות ← זמן ושפה ← דיבור ← הוספת קול "עברית". באנדרואיד: הגדרות ← נגישות ← המרת טקסט לדיבור ← מנוע Google ← התקנת נתוני קול ← עברית. אחרי ההתקנה צריך לפתוח מחדש את הדפדפן.</p>':''}</div>
   <div class="panel"><h2>העברת ההתקדמות למכשיר אחר</h2>
     <p class="note">בלי הרשמה: יוצרים קוד במכשיר הזה, שולחים אותו לעצמכם (למשל בוואטסאפ), ומדביקים אותו במכשיר השני. הקוד מחליף את ההתקדמות שבמכשיר השני.</p>
@@ -759,8 +778,9 @@ function renderParents(){
   bindSeg('s-kid',v=>{S.kid=v});
   bindSeg('s-pet',v=>{S.pet.g=v});
   bindSeg('s-vg',v=>{S.voice=Object.assign({},S.voice||{},{g:v,he:'',en:''});document.getElementById('v-he').innerHTML=vopts('he-IL');document.getElementById('v-en').innerHTML=vopts('en-US');say([['שָׁלוֹם! כָּכָה נִשְׁמָע הַקּוֹל הַזֶּה.','he'],['Hello! This is my voice.','en']])});
+  bindSeg('s-pron',v=>{S.pron=v;save();document.getElementById('t-he').click()});
   ['he','en'].forEach(k=>{document.getElementById('v-'+k).onchange=e=>{S.voice=Object.assign({g:wantG()},S.voice||{},{[k]:e.target.value});save()};
-    document.getElementById('t-'+k).onclick=()=>say(k==='he'?[[`שָׁלוֹם! שָׁלוֹשׁ כָּפוּל אַרְבַּע זֶה 12. ${K('בּוֹאִי','בּוֹא')} נִלְמַד יַחַד!`,'he']]:[['b, as in ball. d, as in dog.','en']])});
+    document.getElementById('t-'+k).onclick=()=>say(k==='he'?[[`שָׁלוֹם! 7 כָּפוּל 8 זֶה 56. ${K('הִרְוַחְתְּ','הִרְוַחְתָּ')} שְׁלוֹשָׁה חֲטִיפִים. ${K('בּוֹאִי','בּוֹא')} נִלְמַד יַחַד!`,'he']]:[['b, as in ball. d, as in dog.','en']])});
   const r=document.getElementById('reset');let armed=false;
   r.onclick=()=>{if(!armed){armed=true;r.textContent='בטוח? ללחוץ שוב כדי למחוק הכול';setTimeout(()=>{armed=false;r.textContent='איפוס כל ההתקדמות'},4000);return}
     S=fresh();save();renderStart()};
