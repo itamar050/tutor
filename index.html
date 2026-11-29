@@ -207,6 +207,16 @@ td.c-good,.lg.c-good{background:var(--cell-good)}
 .kv{display:grid;grid-template-columns:1fr auto;gap:6px 16px;font-size:17px}
 .kv b{font-variant-numeric:tabular-nums}
 textarea.code{font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;direction:ltr;width:100%;box-sizing:border-box;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;word-break:break-all;resize:vertical}
+.choices.two{grid-template-columns:repeat(2,1fr)}
+.big-emo{font-size:64px;line-height:1.1}
+.card .note,.card p.note{color:var(--muted);font-size:16px}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:transparent;padding:10px 18px;font-size:18px;font-weight:700;cursor:pointer;min-height:48px}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.setrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.setrow>span,.setrow>label{min-width:7.5em;font-weight:500}
+select.vsel{font:inherit;font-size:16px;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);flex:1 1 200px;min-width:0;max-width:100%}
+.btn.sm{min-height:46px;font-size:17px;padding:6px 16px;flex:0 0 auto}
 @media (prefers-reduced-motion: reduce){*,*::before{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 </style>
 </head><!--pwa-->
@@ -216,7 +226,7 @@ textarea.code{font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;direction:ltr;
 <script>
 document.documentElement.lang='he';document.documentElement.dir='rtl';
 const KEY='pet-tutor-v1';
-const fresh=()=>({pet:null,treats:0,fed:0,secs:{},facts:{},demoed:{},letters:{},words:{},sound:true,hints:0,rounds:0});
+const fresh=()=>({kid:null,voice:null,pet:null,treats:0,fed:0,secs:{},facts:{},demoed:{},letters:{},words:{},sound:true,hints:0,rounds:0});
 function load(){try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):null}catch(e){return null}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 let S=Object.assign(fresh(),load()||{});
@@ -228,23 +238,91 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 function wpick(items,wf){const w=items.map(wf);let t=w.reduce((a,b)=>a+b,0)*Math.random();for(let i=0;i<items.length;i++){t-=w[i];if(t<=0)return items[i]}return items[items.length-1]}
 function today(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 
+/* ---------- grammatical gender ----------
+   K(girl, boy) picks the form for the child; PG(male, female) for the pet.
+   Strings are written "ready to speak": words whose reading depends on gender carry niqqud.
+   plain() strips the niqqud for the screen. */
+const K=(f,m)=>S.kid==='m'?m:f;
+const PG=(m,f)=>S.pet&&S.pet.g==='f'?f:m;
+const NIQ=/[֑-ׇ]/g;
+const plain=s=>String(s).replace(NIQ,'');
+
+/* ---------- Hebrew numbers, read the way they are said in class ---------- */
+const F1=['אֶפֶס','אַחַת','שְׁתַּיִם','שָׁלוֹשׁ','אַרְבַּע','חָמֵשׁ','שֵׁשׁ','שֶׁבַע','שְׁמוֹנֶה','תֵּשַׁע','עֶשֶׂר'];
+const M1=['אֶפֶס','אֶחָד','שְׁנַיִם','שְׁלוֹשָׁה','אַרְבָּעָה','חֲמִשָּׁה','שִׁשָּׁה','שִׁבְעָה','שְׁמוֹנָה','תִּשְׁעָה','עֲשָׂרָה'];
+const F_TEEN=['','אַחַת עֶשְׂרֵה','שְׁתֵּים עֶשְׂרֵה','שְׁלוֹשׁ עֶשְׂרֵה','אַרְבַּע עֶשְׂרֵה','חֲמֵשׁ עֶשְׂרֵה','שֵׁשׁ עֶשְׂרֵה','שְׁבַע עֶשְׂרֵה','שְׁמוֹנֶה עֶשְׂרֵה','תְּשַׁע עֶשְׂרֵה'];
+const M_TEEN=['','אַחַד עָשָׂר','שְׁנֵים עָשָׂר','שְׁלוֹשָׁה עָשָׂר','אַרְבָּעָה עָשָׂר','חֲמִשָּׁה עָשָׂר','שִׁשָּׁה עָשָׂר','שִׁבְעָה עָשָׂר','שְׁמוֹנָה עָשָׂר','תִּשְׁעָה עָשָׂר'];
+const TENS=['','','עֶשְׂרִים','שְׁלוֹשִׁים','אַרְבָּעִים','חֲמִשִּׁים','שִׁשִּׁים','שִׁבְעִים','שְׁמוֹנִים','תִּשְׁעִים'];
+const vav=w=>(w[0]==='ש'&&w.slice(1,3).includes('ְ'))?'וּ'+w:'וְ'+w; // וּ before a shva
+function numHe(n,{m=false,noun=false}={}){
+  if(n===100)return 'מֵאָה';if(n>100||n<0)return String(n);
+  if(n===2&&noun)return m?'שְׁנֵי':'שְׁתֵּי';
+  if(n<=10)return (m?M1:F1)[n];
+  if(n<20)return (m?M_TEEN:F_TEEN)[n-10];
+  const t=Math.floor(n/10),u=n%10;return u?TENS[t]+' '+vav((m?M1:F1)[u]):TENS[t];
+}
+// "n things": spoken form and on-screen form
+const nS=(n,sing,plur,m=false)=>n===1?`${sing} ${m?'אֶחָד':'אַחַת'}`:`${numHe(n,{m,noun:true})} ${plur}`;
+const nD=(n,sing,plur,m=false)=>plain(n===1?`${sing} ${m?'אחד':'אחת'}`:`${n} ${plur}`);
+
+/* ---------- pronunciation: niqqud for every word the narrator says ---------- */
+const LEX={};
+`שלום:שָׁלוֹם בן:בֵּן בת:בַּת או:אוֹ אתה:אַתָּה את:אֶת מי:מִי יהיה:יִהְיֶה תהיה:תִּהְיֶה החבר:הֶחָבֵר החברה:הַחֲבֵרָה כלב:כֶּלֶב חתול:חָתוּל תוכי:תּוּכִּי
+באיזה:בְּאֵיזֶה קול:קוֹל לדבר:לְדַבֵּר של:שֶׁל אישה:אִשָּׁה גבר:גֶּבֶר ככה:כָּכָה נשמע:נִשְׁמָע הזה:הַזֶּה איך:אֵיךְ נקרא:נִקְרָא לחבר:לֶחָבֵר החדש:הֶחָדָשׁ
+לחברה:לַחֲבֵרָה החדשה:הַחֲדָשָׁה אפשר:אֶפְשָׁר לבחור:לִבְחֹר שם:שֵׁם מהרשימה:מֵהָרְשִׁימָה לכתוב:לִכְתֹּב לבד:לְבַד ואפשר:וְאֶפְשָׁר אם:אִם זה:זֶה זו:זוֹ
+היי:הַיי אני:אֲנִי נתתי:נָתַתִּי חטיפים:חֲטִיפִים חטיף:חָטִיף להתחלה:לְהַתְחָלָה נלמד:נִלְמַד יחד:יַחַד איזה:אֵיזֶה כיף:כֵּיף יש:יֵשׁ לי:לִי חשק:חֵשֶׁק
+ללמוד:לִלְמֹד טריק:טְרִיק חדש:חָדָשׁ מה:מָה לומדים:לוֹמְדִים היום:הַיּוֹם לוח:לוּחַ הכפל:הַכֶּפֶל אנגלית:אַנְגְּלִית תודה:תּוֹדָה טעים:טָעִים עוד:עוֹד
+אחד:אֶחָד אחת:אַחַת רק:רַק נגמרו:נִגְמְרוּ החטיפים:הַחֲטִיפִים כל:כָּל תרגיל:תַּרְגִּיל שפותרים:שֶׁפּוֹתְרִים מרוויח:מַרְוִיחַ קפיצה:קְפִיצָה ריקוד:רִקּוּד
+סיבוב:סִבּוּב נענוע:נִעְנוּעַ כפולה:כְּפוּלָה טריקים:טְרִיקִים נפתחים:נִפְתָּחִים כשלומדים:כְּשֶׁלּוֹמְדִים כפל:כֶּפֶל שעוד:שֶׁעוֹד לא:לֹא נכיר:נַכִּיר קודם:קֹדֶם
+בכל:בְּכָל קפיצות:קְפִיצוֹת המספר:הַמִּסְפָּר פעם:פַּעַם על:עַל נספור:נִסְפֹּר הלוח:הַלּוּחַ עכשיו:עַכְשָׁו לפתור:לִפְתֹּר כמה:כַּמָּה כפול:כָּפוּל
+התשובה:הַתְּשׁוּבָה ואם:וְאִם צריך:צָרִיךְ לבקש:לְבַקֵּשׁ לראות:לִרְאוֹת בנקודות:בִּנְקֻדּוֹת שורות:שׁוּרוֹת שורה:שׁוּרָה ובכל:וּבְכָל ובה:וּבָהּ נקודות:נְקֻדּוֹת
+נקודה:נְקֻדָּה בסך:בְּסַךְ הכול:הַכֹּל נראה:נִרְאֶה הסגולה:הַסְּגֻלָּה כמעט:כִּמְעַט האחרון:הָאַחֲרוֹן ליד:לְיַד השורות:הַשּׁוּרוֹת הוא:הוּא היא:הִיא
+שספרנו:שֶׁסָּפַרְנוּ אותו:אוֹתוֹ ועכשיו:וְעַכְשָׁו הבאה:הַבָּאָה איזו:אֵיזוֹ מהן:מֵהֶן האות:הָאוֹת הקטנה:הַקְּטַנָּה ואז:וְאָז המילה:הַמִּלָּה התמונה:הַתְּמוּנָה
+המתאימה:הַמַּתְאִימָה הפסקת:הַפְסָקַת תנועה:תְּנוּעָה לזוז:לָזוּז סיימנו:סִיַּמְנוּ הכבוד:הַכָּבוֹד יש!:יֵשׁ! מעולה:מְעֻלֶּה וואו:וָאוּ אלופה:אַלּוּפָה
+אלוף:אַלּוּף בדיוק:בְּדִיּוּק לחשוב:לַחְשֹׁב פותרים:פּוֹתְרִים צעד:צַעַד אחרי:אַחֲרֵי יופי:יֹפִי עבודה:עֲבוֹדָה המקל:הַמַּקֵּל הבטן:הַבֶּטֶן כמו:כְּמוֹ
+מחבט:מַחְבֵּט כדור:כַּדּוּר תוף:תֹּף מקל:מַקֵּל תיפוף:תִּפּוּף יורד:יוֹרֵד למטה:לְמַטָּה למעלה:לְמַעְלָה מימין:מִיָּמִין משמאל:מִשְּׂמֹאל תמיד:תָּמִיד
+בא:בָּא אחריה:אַחֲרֶיהָ שני:שְׁנֵי גשרים:גְּשָׁרִים גשר:גֶּשֶׁר כוס:כּוֹס הפוכה:הֲפוּכָה קצר:קָצָר עם:עִם ארוך:אָרֹךְ בלי:בְּלִי וזנב:וְזָנָב
+שמתעקל:שֶׁמִּתְעַקֵּל עיגול:עִגּוּל קטן:קָטָן בצד:בַּצַּד זנב:זָנָב שיורד:שֶׁיּוֹרֵד ומתעקל:וּמִתְעַקֵּל חצי:חֲצִי קו:קַו באמצע:בָּאֶמְצַע כובע:כּוֹבַע
+מתעקל:מִתְעַקֵּל חוצה:חוֹצֶה ליד:לְיַד ביחד:בְּיַחַד לאותיות:לָאוֹתִיּוֹת למילה:לַמִּלָּה נפרק:נְפָרֵק אות:אוֹת והמילה:וְהַמִּלָּה שלה:שֶׁלָּהּ
+רמז:רֶמֶז הבאה:הַבָּאָה מופיעה:מוֹפִיעָה בחלון:בַּחַלּוֹן אמרתי:אָמַרְתִּי יאללה:יַאללָה לתרגל:לְתַרְגֵּל זהו:זֶהוּ ישר:יָשָׁר הקול:הַקּוֹל`
+.split(/\s+/).forEach(p=>{const i=p.indexOf(':');if(i>0)LEX[p.slice(0,i)]=p.slice(i+1)});
+const EMO=/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{2190}-\u{21FF}\u{2B00}-\u{2BFF}]/gu;
+function voc(t){
+  return String(t).replace(EMO,'').replace(/\d+/g,d=>numHe(+d))
+    .replace(/(?<![֑-ׇא-ת])[א-ת]+(?![֑-ׇא-ת])/g,w=>LEX[w]||w);
+}
+
 /* ---------- time on task ---------- */
 let tStart=null,resume=false;
 function startClock(){if(tStart==null)tStart=Date.now()}
 function stopClock(){if(tStart!=null){const s=Math.round((Date.now()-tStart)/1000);const d=today();S.secs[d]=(S.secs[d]||0)+Math.min(s,1800);tStart=null;save()}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(tStart!=null){stopClock();resume=true}}else if(resume){resume=false;startClock()}});
 
-/* ---------- speech ---------- */
+/* ---------- voices: a woman's or a man's voice ---------- */
 let voices=[];
 function loadVoices(){try{voices=speechSynthesis.getVoices()||[]}catch(e){voices=[]}}
 if('speechSynthesis' in window){loadVoices();try{speechSynthesis.onvoiceschanged=loadVoices}catch(e){}}
-function voiceFor(lang){const p=lang.slice(0,2).toLowerCase();const n=v=>(v.lang||'').toLowerCase().replace('_','-');return voices.find(v=>n(v)===lang.toLowerCase())||voices.find(v=>n(v).startsWith(p))||(p==='he'?voices.find(v=>n(v).startsWith('iw')):null)}
+const FEM=/female|carmit|hila|zira|aria|jenny|samantha|karen|moira|tessa|victoria|allison|ava\b|susan|serena|fiona|michelle|emma|libby|sonia|joanna|salli|kimberly|ivy|kendra|nicky|martha|catherine|hazel|linda|eva\b|sara|zoe|ana\b|google us english/i;
+const MALE=/\bmale|asaf|avri|david|mark|guy|daniel|alex\b|fred|tom\b|aaron|arthur|oliver|rishi|george|ryan|eric|christopher|roger|brian|william|gordon|james|reed|evan|nathan|ralph|albert|bruce|andrew|brandon|thomas/i;
+function vGender(v){const n=v.name||'';if(FEM.test(n))return 'f';if(MALE.test(n))return 'm';return null}
+function langVoices(lang){const p=lang.slice(0,2);return voices.filter(v=>{const l=(v.lang||'').toLowerCase().replace('_','-');return l.startsWith(p)||(p==='he'&&l.startsWith('iw'))})}
+const wantG=()=>(S.voice&&S.voice.g)||'f';
+function chooseVoice(lang){
+  const list=langVoices(lang);if(!list.length)return null;
+  const want=wantG(),key=lang.slice(0,2);
+  let v=S.voice&&S.voice[key]&&list.find(x=>x.name===S.voice[key]);
+  if(!v){const score=x=>(vGender(x)===want?10:0)+(/natural|neural|online|premium|enhanced/i.test(x.name)?3:0)+(key==='en'&&/us/i.test(x.lang)?2:0);
+    v=list.slice().sort((a,b)=>score(b)-score(a))[0]}
+  const g=vGender(v)||'f'; // unknown voices are usually female
+  return {v,pitch:g===want?1:(want==='m'?0.75:1.2)};
+}
 function say(parts){
   if(!S.sound||!('speechSynthesis' in window))return;
   try{speechSynthesis.cancel();
-    for(const [t,l] of parts){const lang=l==='en'?'en-US':'he-IL';const v=voiceFor(lang);
-      if(l==='he'&&!v)continue; // no Hebrew voice on this device: text stays on screen
-      const u=new SpeechSynthesisUtterance(t);u.lang=lang;if(v)u.voice=v;u.rate=l==='en'?0.78:0.95;speechSynthesis.speak(u)}
+    for(const [t,l] of parts){const lang=l==='en'?'en-US':'he-IL';const c=chooseVoice(lang);
+      if(l==='he'&&!c)continue; // no Hebrew voice on this device: text stays on screen
+      const u=new SpeechSynthesisUtterance(l==='he'?voc(t):t);u.lang=lang;
+      if(c){u.voice=c.v;u.pitch=c.pitch}u.rate=l==='en'?0.78:0.92;speechSynthesis.speak(u)}
   }catch(e){}
 }
 const he=t=>say([[t,'he']]);
@@ -267,7 +345,7 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 
 /* ---------- pets ---------- */
 const PETS={
- dog:{label:'כלב',treat:'🦴',names:['שוקו','לאקי','בונבון','רקסי'],svg:`
+ dog:{m:'כלב',f:'כלבה',treat:'🦴',names:['שוקו','לאקי','בונבון','לולה'],svg:`
   <path class="tail" d="M148 162 Q182 146 176 112" stroke="#B87A45" stroke-width="13" fill="none" stroke-linecap="round"/>
   <ellipse cx="100" cy="168" rx="54" ry="24" fill="#C98B55"/>
   <ellipse cx="54" cy="96" rx="21" ry="42" fill="#7A4A2A" transform="rotate(18 54 96)"/>
@@ -279,7 +357,7 @@ const PETS={
   <ellipse cx="100" cy="115" rx="10" ry="7" fill="#2B1A10"/>
   <path d="M89 128 Q100 137 111 128" stroke="#2B1A10" stroke-width="3" fill="none" stroke-linecap="round"/>
   <path d="M95 132 Q100 148 105 132 Z" fill="#F06A7A"/>`},
- cat:{label:'חתול',treat:'🐟',names:['מיצי','לונה','קרמבו','פיצי'],svg:`
+ cat:{m:'חתול',f:'חתולה',treat:'🐟',names:['מיצי','לונה','קרמבו','פיצי'],svg:`
   <path class="tail" d="M146 168 Q190 160 178 118" stroke="#8C95A3" stroke-width="12" fill="none" stroke-linecap="round"/>
   <ellipse cx="100" cy="168" rx="50" ry="23" fill="#9AA3B1"/>
   <path d="M52 78 L60 30 L92 58 Z" fill="#8C95A3"/><path d="M148 78 L140 30 L108 58 Z" fill="#8C95A3"/>
@@ -290,7 +368,7 @@ const PETS={
   <path d="M94 116 L106 116 L100 123 Z" fill="#E8798D"/>
   <path d="M100 123 Q94 132 88 128 M100 123 Q106 132 112 128" stroke="#3A3F48" stroke-width="2.6" fill="none" stroke-linecap="round"/>
   <path d="M70 118 L40 112 M70 124 L42 128 M130 118 L160 112 M130 124 L158 128" stroke="#3A3F48" stroke-width="2" stroke-linecap="round"/>`},
- parrot:{label:'תוכי',treat:'🌻',names:['קיווי','סאני','צ׳יקו','רייבו'],svg:`
+ parrot:{m:'תוכי',f:'תוכית',treat:'🌻',names:['קיווי','סאני','צ׳יקו','רייבו'],svg:`
   <path class="tail" d="M100 180 L88 198 M100 180 L100 200 M100 180 L112 198" stroke="#2A7FD6" stroke-width="9" stroke-linecap="round"/>
   <path d="M84 32 Q90 6 100 30 Q108 4 116 32" fill="#E84545"/>
   <ellipse cx="100" cy="140" rx="46" ry="44" fill="#34B36A"/>
@@ -305,6 +383,7 @@ const PETS={
 };
 const petSVG=t=>`<svg viewBox="0 0 200 200" aria-hidden="true">${PETS[t].svg}</svg>`;
 const T=()=>PETS[S.pet?S.pet.type:'dog'].treat;
+const pname=()=>S.pet?S.pet.name:'';
 function petEl(cls='',mini=false){return `<div class="pet idle ${mini?'mini':''} ${cls}" id="pet">${petSVG(S.pet.type)}</div>`}
 let animT;
 function anim(name,ms=2200){const el=document.getElementById('pet');if(!el)return;el.classList.remove('idle','jump','spin','dance','wiggle','think','eat');void el.offsetWidth;el.classList.add(name);clearTimeout(animT);animT=setTimeout(()=>{el.classList.remove(name);el.classList.add('idle')},ms)}
@@ -336,33 +415,61 @@ function bindTop(){const h=document.getElementById('home');if(h)h.onclick=()=>{s
   const s=document.getElementById('snd');if(s)s.onclick=()=>{S.sound=!S.sound;save();s.textContent=S.sound?'🔊':'🔇';if(!S.sound)try{speechSynthesis.cancel()}catch(e){}}}
 function treatsBadge(){const t=document.querySelector('.treats');if(t)t.textContent=T()+' '+S.treats}
 
-/* ---------- onboarding ---------- */
-function renderOnboard(type){
-  if(!type){
-    app.innerHTML=`<div class="card"><h1>שלום! מי יהיה החבר שלך?</h1><p>החבר ילמד איתך, יאכל חטיפים שתרוויחי וילמד טריקים חדשים.</p>
-    <div class="choices">${Object.keys(PETS).map(k=>`<button class="pick" data-t="${k}"><div class="pet idle">${petSVG(k)}</div>${PETS[k].label}</button>`).join('')}</div></div>`;
-    app.querySelectorAll('.pick').forEach(b=>b.onclick=()=>renderOnboard(b.dataset.t));
-    narrate('שלום! מי יהיה החבר שלך? כלב, חתול או תוכי?');return}
-  const P=PETS[type];
-  app.innerHTML=`<div class="card"><div class="pet idle" id="pet">${petSVG(type)}</div><h1>איך נקרא לחבר החדש?</h1>
-   <input class="name" id="petname" maxlength="12" autocomplete="off" placeholder="שם…">
+/* ---------- first run: child, voice, pet ---------- */
+function renderStart(){if(!S.kid)return renderKid();if(!S.voice)return renderVoice();if(!S.pet)return renderPetPick();renderHome()}
+function renderKid(){
+  app.innerHTML=`<div class="card"><h1>שלום! בת או בן?</h1><p>ככה נדע איך לדבר איתך.</p>
+   <div class="choices two"><button class="pick" data-g="f"><span class="big-emo" aria-hidden="true">👧</span>אני בת</button><button class="pick" data-g="m"><span class="big-emo" aria-hidden="true">👦</span>אני בן</button></div></div>`;
+  narrate('שָׁלוֹם! אַתְּ בַּת, אוֹ אַתָּה בֵּן?');
+  app.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{S.kid=b.dataset.g;save();renderStart()});
+}
+function renderVoice(){
+  let chosen=null;
+  const noHe=('speechSynthesis' in window)&&!langVoices('he-IL').length;
+  app.innerHTML=`<div class="card"><h1>באיזה קול לדבר איתך?</h1><p>${K('לחצי','לחץ')} על קול כדי לשמוע אותו.</p>
+   <div class="choices two"><button class="pick" data-v="f"><span class="big-emo" aria-hidden="true">👩</span>קול של אישה</button><button class="pick" data-v="m"><span class="big-emo" aria-hidden="true">👨</span>קול של גבר</button></div>
+   ${noHe?'<p class="note">במכשיר הזה אין קול בעברית, ולכן תשמעו רק את האנגלית. הסבר איך מוסיפים קול עברי נמצא בפינת ההורים.</p>':''}
+   <div class="row"><button class="btn" id="ok" disabled>ממשיכים</button></div></div>`;
+  narrate(`בְּאֵיזֶה קוֹל לְדַבֵּר ${K('אִתָּךְ','אִתְּךָ')}? קוֹל שֶׁל אִשָּׁה, אוֹ קוֹל שֶׁל גֶּבֶר?`);
+  const ok=document.getElementById('ok');
+  app.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{chosen=b.dataset.v;S.voice=Object.assign({},S.voice||{},{g:chosen});
+    app.querySelectorAll('.pick').forEach(x=>x.setAttribute('aria-pressed',x===b));ok.disabled=false;
+    say([['שָׁלוֹם! כָּכָה נִשְׁמָע הַקּוֹל הַזֶּה.','he'],['Hello! This is my voice.','en']])});
+  ok.onclick=()=>{save();renderStart()};
+}
+function renderPetPick(){
+  app.innerHTML=`<div class="card"><h1>מי יהיה החבר שלך?</h1><p>החבר ילמד איתך, יאכל חטיפים ש${K('תרוויחי','תרוויח')}, וילמד טריקים חדשים.</p>
+    <div class="choices">${Object.keys(PETS).map(k=>`<button class="pick" data-t="${k}"><div class="pet idle">${petSVG(k)}</div>${PETS[k].m}</button>`).join('')}</div></div>`;
+  app.querySelectorAll('.pick').forEach(b=>b.onclick=()=>renderName(b.dataset.t));
+  narrate(`מִי יִהְיֶה הֶחָבֵר ${K('שֶׁלָּךְ','שֶׁלְּךָ')}? כֶּלֶב, חָתוּל, אוֹ תּוּכִּי?`);
+}
+function renderName(type){
+  const P=PETS[type];let g='m';
+  app.innerHTML=`<div class="card"><div class="pet idle" id="pet">${petSVG(type)}</div>
+   <h2>זה בן או בת?</h2>
+   <div class="seg" id="pg"><button data-v="m" aria-pressed="true">${P.m}</button><button data-v="f" aria-pressed="false">${P.f}</button></div>
+   <h1 id="ask">איך נקרא לחבר החדש?</h1>
+   <input class="name" id="petname" maxlength="12" autocomplete="off" placeholder="שם…" aria-labelledby="ask">
    <div class="chips">${P.names.map(n=>`<button class="chip">${n}</button>`).join('')}</div>
    <div class="row"><button class="btn ghost" id="backp">להחליף חבר</button><button class="btn" id="ok" disabled>זה השם!</button></div></div>`;
-  const inp=document.getElementById('petname'),ok=document.getElementById('ok');
+  const inp=document.getElementById('petname'),ok=document.getElementById('ok'),ask=document.getElementById('ask');
+  const q=()=>g==='m'?'אֵיךְ נִקְרָא לֶחָבֵר הֶחָדָשׁ?':'אֵיךְ נִקְרָא לַחֲבֵרָה הַחֲדָשָׁה?';
+  document.querySelectorAll('#pg button').forEach(b=>b.onclick=()=>{g=b.dataset.v;document.querySelectorAll('#pg button').forEach(x=>x.setAttribute('aria-pressed',x===b));ask.textContent=plain(q());he(q())});
   inp.oninput=()=>{ok.disabled=!inp.value.trim()};
   app.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{inp.value=c.textContent;ok.disabled=false;anim('jump',1200)});
-  document.getElementById('backp').onclick=()=>renderOnboard();
-  narrate('איך נקרא לחבר החדש? אפשר לבחור שם מהרשימה, או לכתוב שם לבד.');
-  ok.onclick=()=>{S.pet={type,name:inp.value.trim()};S.treats=Math.max(S.treats,3);save();renderHome(`היי! אני ${S.pet.name}. נתתי לך 3 חטיפים להתחלה. בואי נלמד יחד!`)};
+  document.getElementById('backp').onclick=renderPetPick;
+  narrate(`זֶה בֵּן אוֹ בַּת? ${q()} אֶפְשָׁר לִבְחֹר שֵׁם מֵהָרְשִׁימָה, אוֹ לִכְתֹּב שֵׁם לְבַד.`);
+  ok.onclick=()=>{S.pet={type,g,name:inp.value.trim()};S.treats=Math.max(S.treats,3);save();
+    renderHome(`הַיי! אֲנִי ${S.pet.name}. נָתַתִּי ${K('לָךְ','לְךָ')} שְׁלוֹשָׁה חֲטִיפִים לְהַתְחָלָה. ${K('בּוֹאִי','בּוֹא')} נִלְמַד יַחַד!`)};
 }
 
 /* ---------- home ---------- */
 function renderHome(line){
   stopClock();
-  const p=S.pet,open=tricksOpen();
-  const greet=line||pick([`${p.name} מחכה לך!`,`איזה כיף שבאת! מה לומדים היום?`,`יש לי חשק ללמוד טריק חדש…`]);
+  const open=tricksOpen();
+  const greet=line||pick([`${pname()} ${PG('מְחַכֶּה','מְחַכָּה')} ${K('לָךְ','לְךָ')}!`,`אֵיזֶה כֵּיף ${K('שֶׁבָּאת','שֶׁבָּאתָ')}!`,'יֵשׁ לִי חֵשֶׁק לִלְמֹד טְרִיק חָדָשׁ!']);
   app.innerHTML=`${topBar(false)}
-  <section class="stage">${petEl()}<div class="bubble" id="bubble">${esc(greet)}</div></section>
+  <section class="stage">${petEl()}<div class="bubble" id="bubble">${esc(plain(greet))}</div></section>
   <div class="row"><button class="btn ghost" id="feed">להאכיל ${T()}</button><button class="btn ghost" id="trick">טריק! (${open}/${TRICKS.length})</button></div>
   <h2>מה לומדים היום?</h2>
   <div class="topics">
@@ -370,12 +477,13 @@ function renderHome(line){
     <button class="topic" id="go-abc"><span class="topic-art en">a b c</span><b>אותיות ומילים באנגלית</b><small>${masteredLetters()} מתוך 26 אותיות קטנות</small></button>
   </div>
   <footer class="foot"><button class="linkish" id="parents">פינת ההורים · ללחוץ ולהחזיק</button></footer>`;
-  bindTop();narrate(greet+' מה לומדים היום? לוח הכפל, או אנגלית?');
+  bindTop();narrate(greet+' מָה לוֹמְדִים הַיּוֹם? לוּחַ הַכֶּפֶל, אוֹ אַנְגְּלִית?');
   const bub=document.getElementById('bubble');
+  const speak=t=>{bub.textContent=plain(t);narrate(t,0)};
   document.getElementById('feed').onclick=()=>{
-    if(S.treats>0){S.treats--;S.fed++;save();treatsBadge();anim('eat',1500);hearts();bub.textContent=pick(['יאמי! תודה!','טעים טעים!','עוד אחד? רק אם תרוויחי 😉'])}
-    else{anim('think',1400);bub.textContent='נגמרו החטיפים. כל תרגיל שפותרים מרוויח חטיף!'}};
-  document.getElementById('trick').onclick=()=>{const t=TRICKS[rnd(open)];anim(t[1],2400);bub.textContent=`טריק: ${t[0]}!`+(open<TRICKS.length?` (עוד ${TRICKS.length-open} טריקים נפתחים כשלומדים)`:'')};
+    if(S.treats>0){S.treats--;S.fed++;save();treatsBadge();anim('eat',1500);hearts();speak(pick(['יאמי! תודה!','טעים טעים!',`עוד אחד? רק אם ${K('תַּרְוִיחִי','תַּרְוִיחַ')}!`]))}
+    else{anim('think',1400);speak('נגמרו החטיפים. כל תרגיל שפותרים מרוויח חטיף!')}};
+  document.getElementById('trick').onclick=()=>{const t=TRICKS[rnd(open)];anim(t[1],2400);speak(`טריק: ${t[0]}!`+(open<TRICKS.length?` עוד טריקים נפתחים כשלומדים.`:''))};
   document.getElementById('go-times').onclick=renderTimesMenu;
   document.getElementById('go-abc').onclick=()=>runSession('abc');
   holdToOpen(document.getElementById('parents'),renderParents);
@@ -397,34 +505,37 @@ function finishItem(sess,html,speak){
   if(speak)speak();anim(pick(['jump','dance','wiggle']),1800);hearts(2,T());
   const nx=document.getElementById('nx');nx.focus({preventScroll:true});nx.onclick=()=>next(sess);
 }
-const PRAISE=['יש!','כל הכבוד!','מעולה!','וואו!','איזו אלופה!','בדיוק!'];
-const PRAISE_HELP=['כל הכבוד שעצרת לחשוב!','ככה פותרים: צעד אחרי צעד!','יופי של עבודה!'];
+const praise=()=>pick(['יֵשׁ!','כָּל הַכָּבוֹד!','מְעֻלֶּה!','וָאוּ!',K('אֵיזוֹ אַלּוּפָה!','אֵיזֶה אַלּוּף!'),'בְּדִיּוּק!']);
+const praiseHelp=()=>pick([`כָּל הַכָּבוֹד ${K('שֶׁעָצַרְתְּ','שֶׁעָצַרְתָּ')} לַחְשֹׁב!`,'כָּכָה פּוֹתְרִים: צַעַד אַחֲרֵי צַעַד!','יֹפִי שֶׁל עֲבוֹדָה!']);
 
 /* ---------- times tables ---------- */
 function renderTimesMenu(){
   const any=Object.keys(S.facts).length>0;
-  app.innerHTML=`${topBar(true)}<h1>לוח הכפל</h1><p>בחרי לוח. בכל לוח ${S.pet.name} קופץ בקפיצות של המספר.</p>
+  const intro=`${K('בַּחֲרִי','בְּחַר')} לוּחַ כֶּפֶל. בְּכָל לוּחַ ${pname()} ${PG('קוֹפֵץ','קוֹפֶצֶת')} בִּקְפִיצוֹת שֶׁל הַמִּסְפָּר. לוּחַ שֶׁעוֹד לֹא ${K('הִכַּרְתְּ','הִכַּרְתָּ')}, נַכִּיר קֹדֶם בְּיַחַד.`;
+  app.innerHTML=`${topBar(true)}<h1>לוח הכפל</h1><p class="msg">${esc(plain(intro))}</p>
   <div class="tables">${[2,3,4,5,6,7,8,9,10].map(n=>`<button class="tbl" data-n="${n}"><b>${n}</b><span class="bar10">${Array.from({length:10},(_,i)=>`<i class="${({good:'good',learn:'learn',weak:'learn',none:''})[fstat(i+1,n)]}"></i>`).join('')}</span><small>${S.demoed[n]?'לתרגל':'להכיר'}</small></button>`).join('')}</div>
   ${any?'<button class="btn ghost" id="mix">ערבוב של מה שכבר תרגלתי</button>':''}`;
-  bindTop();narrate('בחרי לוח כפל. לוח שעוד לא הכרת, נכיר קודם יחד.');
+  bindTop();narrate(intro);
   app.querySelectorAll('.tbl').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;S.demoed[n]?runSession('times',n):renderDemo(n)});
   const m=document.getElementById('mix');if(m)m.onclick=()=>runSession('times','mix');
 }
 function renderDemo(n){
   let i=0;startClock();
+  const intro=`לְ${pname()} יֵשׁ קְפִיצוֹת שֶׁל ${n}. בְּכָל פַּעַם ${K('שֶׁתִּלְחֲצִי','שֶׁתִּלְחַץ')} עַל קְפִיצָה, ${pname()} ${PG('יִקְפֹּץ','תִּקְפֹּץ')} עוֹד ${n}. ${K('בּוֹאִי','בּוֹא')} נִסְפֹּר יַחַד!`;
   app.innerHTML=`${topBar(true)}<div class="card"><div class="pet idle mini" id="pet">${petSVG(S.pet.type)}</div>
-   <h2>ל${esc(S.pet.name)} יש קפיצות של ${n}</h2><p class="msg" id="dm">בכל לחיצה ${S.pet.name} קופץ עוד ${n}. בואי נספור יחד!</p>
+   <h2>ל${esc(pname())} יש קפיצות של ${n}</h2><p class="msg" id="dm">${esc(plain(intro))}</p>
    <div class="hops">${Array.from({length:10},(_,k)=>`<div class="hop" id="h${k}"><b>&nbsp;</b><small>&nbsp;</small></div>`).join('')}</div>
    <div class="row"><button class="btn" id="hop">קפיצה!</button></div>
-   <button class="linkish" id="skip">אני כבר מכירה את הלוח הזה</button></div>`;
-  bindTop();narrate(`ל${S.pet.name} יש קפיצות של ${n}. בכל פעם שתלחצי על קפיצה, ${S.pet.name} יקפוץ עוד ${n}. בואי נספור יחד!`);
+   <button class="linkish" id="skip">אני כבר ${K('מכירה','מכיר')} את הלוח הזה</button></div>`;
+  bindTop();narrate(intro);
   const hopB=document.getElementById('hop');
   hopB.onclick=()=>{
     if(i>=10){S.demoed[n]=true;save();return runSession('times',n)}
     const prev=document.querySelector('.hop.now');if(prev)prev.classList.remove('now');
     const c=document.getElementById('h'+i);i++;c.classList.add('on','now');c.innerHTML=`<b>${i*n}</b><small>${i}×${n}</small>`;
-    anim('jump',700);he(String(i*n));
-    if(i===10){document.getElementById('dm').textContent=`זה כל הלוח של ${n}! עכשיו תורך לפתור.`;hopB.textContent='יאללה, לתרגל'}
+    anim('jump',700);
+    if(i===10){const t=`זֶה כָּל הַלּוּחַ שֶׁל ${n}! עַכְשָׁו ${K('תּוֹרֵךְ','תּוֹרְךָ')} לִפְתֹּר.`;document.getElementById('dm').textContent=plain(t);hopB.textContent='יאללה, לתרגל';narrate([[String(i*n),'he'],[t,'he']],0)}
+    else he(String(i*n));
   };
   document.getElementById('skip').onclick=()=>{S.demoed[n]=true;save();runSession('times',n)};
 }
@@ -434,7 +545,11 @@ function pickK(n,last){const ks=[1,2,3,4,5,6,7,8,9,10].filter(k=>fkey(k,n)!==las
 function timesItem(sess){
   const n=sess.arg==='mix'?pick(practicedTables()):sess.arg;const k=pickK(n,sess.last);sess.last=fkey(k,n);
   const q={k,n,stage:0,input:'',wrong:0,tapped:0,solved:false};
-  let msg='כמה זה?',hinty=false;
+  const lets=K('בּוֹאִי','בּוֹא');
+  // msg: d = on screen (digits), s = spoken
+  let msg={d:'כמה זה?',s:''},hinty=false;
+  const rowsS=()=>`${nS(k,'שׁוּרָה','שׁוּרוֹת')}, וּבְכָל שׁוּרָה ${nS(n,'נְקֻדָּה','נְקֻדּוֹת')}`;
+  const rowsD=()=>`${nD(k,'שורה','שורות')}, ובכל שורה ${nD(n,'נקודה','נקודות')}`;
   function arr(){let h='<div class="arr" dir="ltr">';for(let r=0;r<k;r++){const done=q.stage===2&&r<q.tapped,can=q.stage===2&&r===q.tapped&&!q.solved;
      h+=`<button class="arow ${done?'done':''} ${can?'next':''}" data-r="${r}" ${can?'':'tabindex="-1"'} aria-label="שורה ${r+1}"><span class="dots">${Array.from({length:n},(_,i)=>'<i></i>'+(i===4&&n>5?'<i class="gap"></i>':'')).join('')}</span><span class="tot">${done?(r+1)*n:''}</span></button>`}
      return h+'</div>'}
@@ -442,18 +557,20 @@ function timesItem(sess){
   function draw(){
     app.innerHTML=`${topBar(true,sess)}<div class="card">
       <div class="eq" dir="ltr"><span>${k}</span><span class="op">×</span><span>${n}</span><span class="op">=</span><span class="ans ${q.input?'full':''}" id="ans">${q.input||'?'}</span></div>
-      <p class="msg ${hinty?'hinty':''}" id="msg">${msg}</p>
+      <p class="msg ${hinty?'hinty':''}" id="msg">${esc(msg.d)}</p>
       ${q.stage>0?arr():''}
       <div id="after" hidden></div></div>
       <div class="pad" id="pad" aria-disabled="${lockPad()}">${[1,2,3,4,5,6,7,8,9].map(d=>`<button data-d="${d}">${d}</button>`).join('')}<button data-d="del" aria-label="מחיקה">⌫</button><button data-d="0">0</button><button data-d="ok" class="go" aria-label="בדיקה">✓</button></div>
-      ${q.stage===0?'<button class="btn hint" id="help">רוצה לראות את זה בנקודות</button>':''}
+      ${q.stage===0?`<button class="btn hint" id="help">${K('רוצה','רוצה')} לראות את זה בנקודות</button>`:''}
       <div class="stage">${petEl('',true)}</div>`;
     bindTop();
     document.querySelectorAll('#pad button').forEach(b=>b.onclick=()=>key(b.dataset.d));
-    const hb=document.getElementById('help');if(hb)hb.onclick=()=>{q.stage=1;S.hints++;msg=`${k} שורות, ובכל שורה ${n} נקודות. כמה נקודות יש בסך הכול?`;hinty=true;draw();anim('think',1400);narrate(msg)};
+    const hb=document.getElementById('help');if(hb)hb.onclick=()=>{q.stage=1;S.hints++;
+      msg={d:`${rowsD()}. כמה נקודות יש בסך הכול?`,s:`${rowsS()}. כַּמָּה נְקֻדּוֹת יֵשׁ בְּסַךְ הַכֹּל?`};hinty=true;draw();anim('think',1400);narrate(msg.s)};
     document.querySelectorAll('.arow.next').forEach(b=>b.onclick=()=>{q.tapped++;
-      if(q.tapped===k){msg=`המספר האחרון שספרנו הוא התשובה! הקלידי אותו.`}else{msg=`${q.tapped*n}… ועכשיו השורה הבאה`};draw();
-      narrate([[String(q.tapped*n),'he']].concat(q.tapped===k?[[msg,'he']]:[]),0)});
+      if(q.tapped===k){const t=`הַמִּסְפָּר הָאַחֲרוֹן שֶׁסָּפַרְנוּ הוּא הַתְּשׁוּבָה! ${K('הַקְלִידִי','הַקְלֵד')} אוֹתוֹ.`;msg={d:plain(t),s:t}}
+      else msg={d:`${q.tapped*n}… ועכשיו השורה הבאה`,s:''};
+      draw();narrate([[String(q.tapped*n),'he']].concat(msg.s?[[msg.s,'he']]:[]),0)});
   }
   function key(d){if(lockPad())return;
     if(d==='del'){q.input=q.input.slice(0,-1)}else if(d==='ok'){return check()}else if(q.input.length<3){q.input+=d}
@@ -464,16 +581,18 @@ function timesItem(sess){
       if(q.stage===0&&q.wrong===0){f.c++;f.s++}else{f.h++;f.s=0}
       if(q.wrong)f.w++;S.facts[fkey(k,n)]=f;earn(sess);
       document.getElementById('pad').setAttribute('aria-disabled','true');const hb=document.getElementById('help');if(hb)hb.remove();
-      const a=document.getElementById('ans');a.classList.add('ok');
-      document.getElementById('msg').textContent=q.stage===0&&!q.wrong?pick(PRAISE):pick(PRAISE_HELP);document.getElementById('msg').classList.remove('hinty');
-      finishItem(sess,'',()=>he(`${k} כפול ${n} זה ${k*n}`));return}
+      document.getElementById('ans').classList.add('ok');
+      const p=q.stage===0&&!q.wrong?praise():praiseHelp();
+      const m=document.getElementById('msg');m.textContent=plain(p);m.classList.remove('hinty');
+      finishItem(sess,'',()=>narrate([[p,'he'],[`${k} כָּפוּל ${n} זֶה ${k*n}`,'he']],0));return}
     q.wrong++;S.hints++;q.input='';hinty=true;
-    if(q.stage===0){q.stage=1;msg=`עוד לא. בואי נראה את זה בנקודות: ${k} שורות, בכל שורה ${n}.`}
-    else if(q.stage===1){q.stage=2;q.tapped=0;msg=`בואי נספור יחד בקפיצות של ${n}. לחצי על השורה הסגולה.`}
-    else{msg=`כמעט! המספר האחרון ליד השורות הוא ${k*n}.`}
-    save();draw();anim('think',1400);narrate(msg);
+    if(q.stage===0){q.stage=1;msg={d:`עוד לא. ${plain(lets)} נראה את זה בנקודות: ${rowsD()}.`,s:`עוֹד לֹא. ${lets} נִרְאֶה אֶת זֶה בִּנְקֻדּוֹת: ${rowsS()}.`}}
+    else if(q.stage===1){q.stage=2;q.tapped=0;const t=`${lets} נִסְפֹּר יַחַד בִּקְפִיצוֹת שֶׁל ${n}. ${K('לַחֲצִי','לְחַץ')} עַל הַשּׁוּרָה הַסְּגֻלָּה.`;msg={d:plain(t),s:t}}
+    else{msg={d:`כמעט! המספר האחרון ליד השורות הוא ${k*n}.`,s:`כִּמְעַט! הַמִּסְפָּר הָאַחֲרוֹן לְיַד הַשּׁוּרוֹת הוּא ${k*n}.`}}
+    save();draw();anim('think',1400);narrate(msg.s);
   }
-  draw();narrate(`כמה זה ${k} כפול ${n}? הקלידי את התשובה, ואם צריך, אפשר לבקש לראות בנקודות.`);
+  draw();
+  narrate(`כַּמָּה זֶה ${k} כָּפוּל ${n}? ${K('הַקְלִידִי','הַקְלֵד')} אֶת הַתְּשׁוּבָה. וְאִם צָרִיךְ, אֶפְשָׁר לְבַקֵּשׁ לִרְאוֹת בִּנְקֻדּוֹת.`);
 }
 
 /* ---------- letters & words ---------- */
@@ -487,6 +606,7 @@ function distract(l,n){const grp=CONF.find(g=>g.includes(l));let pool=shuffle(gr
 function pickLetter(sess){const pool=unlocked().filter(l=>l!==sess.last);return wpick(pool,l=>({none:4,learn:3,weak:5,good:1})[lstat(l)])}
 function recLetter(l,first){const f=S.letters[l]||{c:0,w:0,s:0};if(first){f.c++;f.s++}else{f.w++;f.s=0}S.letters[l]=f;save()}
 function wordPool(){const u=new Set(unlocked());const ok=WORDS.filter(w=>[...w[0]].every(c=>u.has(c)));return ok.length>=3?ok:WORDS}
+const tipSpoken=l=>TIP[l]?TIP[l].replace(/^[a-z]:\s*/,'').replace(/\(.*?\)/g,''):'';
 function letterItem(sess){
   const plan=['big','hear','build','big','hear','read','build','hear'];
   let kind=plan[sess.seq++%plan.length];
@@ -495,21 +615,24 @@ function letterItem(sess){
   const l=pickLetter(sess);sess.last=l;const U=l.toUpperCase(),[w,emo]=WORD[l];
   const opts=shuffle([l,...distract(l,2)]);let first=true;
   const sayL=()=>say([[`${l}.`,'en'],[`${l}, as in ${w}.`,'en']]);
+  const pBig='אֵיזוֹ מֵהֶן הִיא הָאוֹת הַקְּטַנָּה שֶׁל';
+  const pHear=K('הַקְשִׁיבִי, וְאָז מִצְאִי אֶת הָאוֹת','הַקְשֵׁב, וְאָז מְצָא אֶת הָאוֹת');
   app.innerHTML=`${topBar(true,sess)}<div class="card">
-    ${kind==='big'?`<p class="msg">איזו מהן היא האות הקטנה של</p><div class="bigL" dir="ltr">${U}</div>`:`<p class="msg">הקשיבי, ואז מצאי את האות</p><button class="speak" id="spk" aria-label="להשמיע שוב">🔊</button>`}
+    ${kind==='big'?`<p class="msg">${plain(pBig)}</p><div class="bigL" dir="ltr">${U}</div>`:`<p class="msg">${plain(pHear)}</p><button class="speak" id="spk" aria-label="להשמיע שוב">🔊</button>`}
     <div class="lopts" id="lo">${opts.map(o=>`<button class="lopt" data-l="${o}">${o}</button>`).join('')}</div>
     <div id="help" hidden></div><div id="after" hidden></div></div><div class="stage">${petEl('',true)}</div>`;
   bindTop();
   const spk=document.getElementById('spk');if(spk)spk.onclick=sayL;
-  narrate(kind==='big'?[['איזו מהן היא האות הקטנה של','he'],[U,'en']]:[['הקשיבי, ואז מצאי את האות','he'],[`${l}.`,'en'],[`${l}, as in ${w}.`,'en']]);
+  narrate(kind==='big'?[[pBig,'he'],[U,'en']]:[[pHear,'he'],[`${l}.`,'en'],[`${l}, as in ${w}.`,'en']]);
   const lo=document.getElementById('lo');
   lo.querySelectorAll('.lopt').forEach(b=>b.onclick=()=>{
-    if(b.dataset.l===l){b.classList.add('yes');lo.classList.add('locked');recLetter(l,first);earn(sess);
-      finishItem(sess,`<p class="msg">${first?pick(PRAISE):pick(PRAISE_HELP)} <span class="en" dir="ltr">${U} ${l} – ${w} ${emo}</span></p>`,sayL)}
+    if(b.dataset.l===l){b.classList.add('yes');lo.classList.add('locked');recLetter(l,first);earn(sess);const p=first?praise():praiseHelp();
+      finishItem(sess,`<p class="msg">${plain(p)} <span class="en" dir="ltr">${U} ${l} – ${w} ${emo}</span></p>`,()=>narrate([[p,'he'],[`${l}, as in ${w}.`,'en']],0))}
     else{b.classList.add('nope');b.disabled=true;if(first){first=false;S.hints++}
       const h=document.getElementById('help');h.hidden=false;
       h.innerHTML=`<div class="helpcard"><div class="pair">${U} → ${l}</div><div class="en" dir="ltr" style="font-size:26px">${l} – ${w} ${emo}</div>${TIP[l]?`<p>${TIP[l]}</p>`:''}</div>`;
-      lo.classList.add('locked');anim('think',1400);narrate([...(TIP[l]?[[TIP[l].replace(/^[a-z]:\s*/,'').replace(/\(.*?\)/g,''),'he']]:[]),[`${U}. ${l}. ${l}, as in ${w}.`,'en']],0);setTimeout(()=>lo.classList.remove('locked'),1800)}
+      lo.classList.add('locked');anim('think',1400);
+      narrate([...(TIP[l]?[[tipSpoken(l),'he']]:[]),[`${U}. ${l}. ${l}, as in ${w}.`,'en']],0);setTimeout(()=>lo.classList.remove('locked'),1800)}
   });
 }
 function wordItem(sess,kind){
@@ -518,62 +641,74 @@ function wordItem(sess,kind){
   if(kind==='build'){
     const extra=distract(w[0],1).concat(distract(w[w.length-1],1)).filter(x=>!w.includes(x)).slice(0,2);
     const tiles=shuffle([...w,...extra]);let pos=0,miss=0;
-    app.innerHTML=`${topBar(true,sess)}<div class="card"><p class="msg">בני את המילה</p><div class="emoji">${emo}</div>
+    const pr=K('בְּנִי אֶת הַמִּלָּה','בְּנֵה אֶת הַמִּלָּה');
+    app.innerHTML=`${topBar(true,sess)}<div class="card"><p class="msg">${plain(pr)}</p><div class="emoji">${emo}</div>
       <button class="speak" id="spk" aria-label="להשמיע שוב">🔊</button>
       <div class="slots" id="slots">${[...w].map((c,i)=>`<div class="slot" id="s${i}"></div>`).join('')}</div>
       <div class="tiles" id="tiles">${tiles.map((c,i)=>`<button class="tile" data-i="${i}">${c}</button>`).join('')}</div>
       <p class="msg hinty" id="wm"></p><div id="after" hidden></div></div><div class="stage">${petEl('',true)}</div>`;
     bindTop();
-    const sayW=()=>en(w);document.getElementById('spk').onclick=sayW;narrate([['בני את המילה','he'],[w,'en']]);
+    const sayW=()=>en(w);document.getElementById('spk').onclick=sayW;narrate([[pr,'he'],[w,'en']]);
     document.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{
       if(pos>=w.length)return;
       if(t.textContent===w[pos]){const s=document.getElementById('s'+pos);s.textContent=w[pos];s.classList.add('filled');t.classList.add('used');en(w[pos]);pos++;
-        const g=document.querySelector('.slot .ghost');if(g)g.remove();
-        if(pos===w.length){rec(miss===0);[...w].forEach(c=>recLetter(c,miss===0));earn(sess);document.getElementById('wm').textContent='';
-          finishItem(sess,`<p class="msg">${miss?pick(PRAISE_HELP):pick(PRAISE)} <span class="en" dir="ltr">${w}</span></p>`,sayW)}}
+        if(pos===w.length){rec(miss===0);[...w].forEach(c=>recLetter(c,miss===0));earn(sess);document.getElementById('wm').textContent='';const p=miss?praiseHelp():praise();
+          finishItem(sess,`<p class="msg">${plain(p)} <span class="en" dir="ltr">${w}</span></p>`,()=>narrate([[p,'he'],[w,'en']],0))}}
       else{miss++;S.hints++;t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake');anim('think',1200);
         const wm=document.getElementById('wm');
-        if(miss===1){wm.textContent='הקשיבי לאותיות אחת אחת';say([[w,'en'],[[...w].join('. ')+'.','en']])}
-        else{wm.textContent='רמז: האות הבאה מופיעה בחלון';const s=document.getElementById('s'+pos);if(!s.querySelector('.ghost'))s.innerHTML=`<span class="ghost">${w[pos]}</span>`;en(w[pos])}}
+        if(miss===1){const h=K('הַקְשִׁיבִי לָאוֹתִיּוֹת, אַחַת אַחַת','הַקְשֵׁב לָאוֹתִיּוֹת, אַחַת אַחַת');wm.textContent=plain(h);narrate([[h,'he'],[w,'en'],[[...w].join('. ')+'.','en']],0)}
+        else{const h='רֶמֶז: הָאוֹת הַבָּאָה מוֹפִיעָה בַּחַלּוֹן';wm.textContent=plain(h);const s=document.getElementById('s'+pos);if(!s.querySelector('.ghost'))s.innerHTML=`<span class="ghost">${w[pos]}</span>`;narrate([[h,'he'],[w[pos],'en']],0)}}
     });
   }else{
     const others=shuffle(WORDS.filter(x=>x[0]!==w)).slice(0,2);const opts=shuffle([[w,emo],...others]);let miss=0;
-    app.innerHTML=`${topBar(true,sess)}<div class="card"><p class="msg">קראי את המילה ובחרי את התמונה</p>
+    const pr=K('קִרְאִי אֶת הַמִּלָּה, וּבַחֲרִי אֶת הַתְּמוּנָה הַמַּתְאִימָה.','קְרָא אֶת הַמִּלָּה, וּבְחַר אֶת הַתְּמוּנָה הַמַּתְאִימָה.');
+    app.innerHTML=`${topBar(true,sess)}<div class="card"><p class="msg">${plain(pr)}</p>
       <div class="word" id="wd">${[...w].map(c=>`<span>${c}</span>`).join('')}</div>
       <div class="lopts" id="lo">${opts.map(o=>`<button class="lopt emo" data-w="${o[0]}" aria-label="תמונה">${o[1]}</button>`).join('')}</div>
       <div id="help" hidden></div><div id="after" hidden></div></div><div class="stage">${petEl('',true)}</div>`;
-    bindTop();narrate('קראי את המילה, ובחרי את התמונה המתאימה.');
+    bindTop();narrate(pr);
     const lo=document.getElementById('lo');
     lo.querySelectorAll('.lopt').forEach(b=>b.onclick=()=>{
       if(b.dataset.w===w){b.classList.add('yes');lo.classList.add('locked');rec(miss===0);earn(sess);
-        finishItem(sess,`<p class="msg">${miss?pick(PRAISE_HELP):'קראת לבד! '+pick(PRAISE)}</p>`,()=>en(w))}
+        const p=miss?praiseHelp():`${K('קָרָאת','קָרָאתָ')} לְבַד! ${praise()}`;
+        finishItem(sess,`<p class="msg">${plain(p)}</p>`,()=>narrate([[p,'he'],[w,'en']],0))}
       else{b.classList.add('nope');b.disabled=true;miss++;S.hints++;anim('think',1400);lo.classList.add('locked');
         const h=document.getElementById('help');h.hidden=false;
-        if(miss===1){h.innerHTML=`<div class="helpcard"><p>בואי נפרק: כל אות והמילה שלה</p><div class="decode">${[...w].map(c=>`<div>${c}<small>${WORD[c][1]}</small></div>`).join('')}</div></div>`;
+        if(miss===1){const t=`${K('בּוֹאִי','בּוֹא')} נְפָרֵק: כָּל אוֹת וְהַמִּלָּה שֶׁלָּהּ`;h.innerHTML=`<div class="helpcard"><p>${plain(t)}</p><div class="decode">${[...w].map(c=>`<div>${c}<small>${WORD[c][1]}</small></div>`).join('')}</div></div>`;
+          narrate(t,0);
           const spans=[...document.querySelectorAll('#wd span')];spans.forEach((s,i)=>setTimeout(()=>{spans.forEach(x=>x.classList.remove('lit'));s.classList.add('lit')},i*700));
           setTimeout(()=>{spans.forEach(x=>x.classList.remove('lit'));lo.classList.remove('locked')},w.length*700+300)}
-        else{h.innerHTML=`<div class="helpcard"><p>הקשיבי למילה</p></div>`;en(w);setTimeout(()=>lo.classList.remove('locked'),1200)}}
+        else{const t=K('הַקְשִׁיבִי לַמִּלָּה','הַקְשֵׁב לַמִּלָּה');h.innerHTML=`<div class="helpcard"><p>${plain(t)}</p></div>`;narrate([[t,'he'],[w,'en']],0);setTimeout(()=>lo.classList.remove('locked'),1500)}}
     });
   }
 }
 
 /* ---------- movement break & end ---------- */
-const MOVES=['5 קפיצות במקום','לעמוד על רגל אחת ולספור עד 10','לרקוד כמו בשיר שאת הכי אוהבת','3 סיבובים במקום (לאט!)','לגעת באצבעות הרגליים 5 פעמים','למתוח ידיים גבוה גבוה, כמו בהתעמלות','10 מחיאות כפיים בקצב'];
+const MOVES=()=>[
+ ['5 קפיצות במקום','חָמֵשׁ קְפִיצוֹת בַּמָּקוֹם'],
+ ['לעמוד על רגל אחת ולספור עד 10','לַעֲמֹד עַל רֶגֶל אַחַת, וְלִסְפֹּר עַד עֶשֶׂר'],
+ [K('לרקוד כמו בשיר שאת הכי אוהבת','לרקוד כמו בשיר שאתה הכי אוהב'),K('לִרְקֹד כְּמוֹ בַּשִּׁיר שֶׁאַתְּ הֲכִי אוֹהֶבֶת','לִרְקֹד כְּמוֹ בַּשִּׁיר שֶׁאַתָּה הֲכִי אוֹהֵב')],
+ ['3 סיבובים במקום (לאט!)','שְׁלוֹשָׁה סִבּוּבִים בַּמָּקוֹם, לְאַט!'],
+ ['לגעת באצבעות הרגליים 5 פעמים','לָגַעַת בְּאֶצְבְּעוֹת הָרַגְלַיִם, חָמֵשׁ פְּעָמִים'],
+ ['למתוח ידיים גבוה גבוה, כמו בהתעמלות','לִמְתֹּחַ יָדַיִם גָּבוֹהַּ גָּבוֹהַּ, כְּמוֹ בְּהִתְעַמְּלוּת'],
+ ['10 מחיאות כפיים בקצב','עֶשֶׂר מְחִיאוֹת כַּפַּיִם בְּקֶצֶב']];
 function renderBreak(cont){
-  const mv=pick(MOVES);
-  app.innerHTML=`${topBar(true)}<div class="card"><h1>הפסקת תנועה!</h1>${petEl()}<p>${esc(S.pet.name)} רוצה לזוז איתך:</p><p class="move">${mv}</p>
+  const [mvD,mvS]=pick(MOVES());
+  const with_=`${PG('רוֹצֶה','רוֹצָה')} לָזוּז ${K('אִתָּךְ','אִתְּךָ')}`;
+  app.innerHTML=`${topBar(true)}<div class="card"><h1>הפסקת תנועה!</h1>${petEl()}<p>${esc(pname())} ${plain(with_)}:</p><p class="move">${mvD}</p>
    <div class="row"><button class="btn" id="did">עשיתי!</button></div></div>`;
-  bindTop();anim('dance',2400);narrate(`הפסקת תנועה! ${S.pet.name} רוצה לזוז איתך: ${mv}`,0);
+  bindTop();anim('dance',2400);narrate(`הַפְסָקַת תְּנוּעָה! ${pname()} ${with_}: ${mvS}`,0);
   document.getElementById('did').onclick=()=>{anim('jump');setTimeout(cont,500)};
 }
 function renderEnd(sess){
   stopClock();S.rounds++;save();
   app.innerHTML=`${topBar(true)}<div class="card"><h1>סיימנו סיבוב!</h1>${petEl()}
-   <p style="font-size:22px">הרווחת <b>${sess.treats}</b> ${T()} ל${esc(S.pet.name)}</p>
-   <div class="row"><button class="btn" id="again">עוד סיבוב</button><button class="btn ghost" id="feedgo">להאכיל את ${esc(S.pet.name)}</button></div></div>`;
-  bindTop();anim('dance',2400);hearts(4,T());narrate(`סיימנו סיבוב! כל הכבוד! הרווחת ${sess.treats} חטיפים`,0);
+   <p style="font-size:22px">${K('הרווחת','הרווחת')} <b>${sess.treats}</b> ${T()} ל${esc(pname())}</p>
+   <div class="row"><button class="btn" id="again">עוד סיבוב</button><button class="btn ghost" id="feedgo">להאכיל את ${esc(pname())}</button></div></div>`;
+  bindTop();anim('dance',2400);hearts(4,T());
+  narrate(`סִיַּמְנוּ סִבּוּב! כָּל הַכָּבוֹד! ${K('הִרְוַחְתְּ','הִרְוַחְתָּ')} ${nS(sess.treats,'חָטִיף','חֲטִיפִים',true)}.`,0);
   document.getElementById('again').onclick=()=>runSession(sess.kind,sess.arg);
-  document.getElementById('feedgo').onclick=()=>renderHome("מי רוצה חטיף? לחצי על להאכיל");
+  document.getElementById('feedgo').onclick=()=>renderHome(`אֲנִי ${PG('רָעֵב','רְעֵבָה')}! ${K('לַחֲצִי','לְחַץ')} עַל לְהַאֲכִיל.`);
 }
 
 /* ---------- parents ---------- */
@@ -587,42 +722,61 @@ function renderParents(){
   const weakF=[];for(let a=1;a<=10;a++)for(let b=a;b<=10;b++)if(fstat(a,b)==='weak')weakF.push(`${a}×${b}`);
   const weakL=ORDER.filter(l=>lstat(l)==='weak');
   const wk=Object.values(S.words).reduce((t,f)=>t+f.c+f.w,0);
+  const vopts=lang=>{const key=lang.slice(0,2),cur=S.voice&&S.voice[key];
+    return `<option value="">אוטומטי (לפי קול ${wantG()==='m'?'גבר':'אישה'})</option>`+langVoices(lang).map(v=>`<option value="${esc(v.name)}" ${v.name===cur?'selected':''}>${esc(v.name)}${vGender(v)?` · ${vGender(v)==='m'?'גבר':'אישה'}`:''}</option>`).join('')};
+  const seg=(id,cur,a,b)=>`<div class="seg" id="${id}"><button data-v="${a[0]}" aria-pressed="${cur===a[0]}">${a[1]}</button><button data-v="${b[0]}" aria-pressed="${cur===b[0]}">${b[1]}</button></div>`;
+  const noHe=('speechSynthesis' in window)&&!langVoices('he-IL').length;
   app.innerHTML=`${topBar(true)}<h1>פינת ההורים</h1>
   <div class="panel"><h2>דקות למידה ב־7 הימים האחרונים</h2>
     <div class="week">${days.map(([d,m])=>`<div><b>${m}</b><span class="b" style="height:${Math.round(m/max*90)}px"></span>${dn[d.getDay()]}</div>`).join('')}</div>
-    <div class="kv"><span>סיבובים שהושלמו</span><b>${S.rounds}</b><span>פעמים שנעזרה ברמז</span><b>${S.hints}</b><span>מילים שבנתה או קראה</span><b>${wk}</b></div></div>
+    <div class="kv"><span>סיבובים שהושלמו</span><b>${S.rounds}</b><span>פעמים ${K('שנעזרה','שנעזר')} ברמז</span><b>${S.hints}</b><span>מילים ${K('שבנתה או קראה','שבנה או קרא')}</span><b>${wk}</b></div></div>
   <div class="panel"><h2>לוח הכפל</h2>
-    <div class="legend"><span><i class="lg"></i>עוד לא תרגלה</span><span><i class="lg c-learn"></i>בתרגול</span><span><i class="lg c-weak"></i>קשה לה</span><span><i class="lg c-good"></i>יודעת (פעמיים ברצף בלי עזרה)</span></div>
+    <div class="legend"><span><i class="lg"></i>עוד לא ${K('תרגלה','תרגל')}</span><span><i class="lg c-learn"></i>בתרגול</span><span><i class="lg c-weak"></i>${K('קשה לה','קשה לו')}</span><span><i class="lg c-good"></i>${K('יודעת','יודע')} (פעמיים ברצף בלי עזרה)</span></div>
     <div class="gridwrap"><table class="mt">${grid}</table></div>
-    <p class="note">${weakF.length?'שווה לתרגל איתה יחד: <b dir="ltr">'+weakF.join(', ')+'</b>':'אין כרגע תרגילים שמסומנים כקשים.'}</p></div>
+    <p class="note">${weakF.length?`שווה לתרגל ${K('איתה','איתו')} יחד: <b dir="ltr">`+weakF.join(', ')+'</b>':'אין כרגע תרגילים שמסומנים כקשים.'}</p></div>
   <div class="panel"><h2>אותיות קטנות</h2>
     <div class="lchips">${ORDER.map(l=>`<span class="c-${lstat(l)} lg" style="width:40px;height:40px">${l}</span>`).join('')}</div>
-    <p class="note">האותיות נפתחות לפי סדר הלימוד הפונטי (s a t p i n…). פתוחות עכשיו: ${unlocked().length} מתוך 26.${weakL.length?' קשות לה כרגע: <b dir="ltr" class="en">'+weakL.join(' ')+'</b>':''}</p></div>
+    <p class="note">האותיות נפתחות לפי סדר הלימוד הפונטי (s a t p i n…). פתוחות עכשיו: ${unlocked().length} מתוך 26.${weakL.length?` ${K('קשות לה','קשות לו')} כרגע: <b dir="ltr" class="en">`+weakL.join(' ')+'</b>':''}</p></div>
+  <div class="panel"><h2>פנייה וקול</h2>
+    <div class="setrow"><span>פונים אל</span>${seg('s-kid',S.kid,['f','בת'],['m','בן'])}</div>
+    <div class="setrow"><span>${esc(pname())} הוא/היא</span>${seg('s-pet',S.pet.g||'m',['m',PETS[S.pet.type].m],['f',PETS[S.pet.type].f])}</div>
+    <div class="setrow"><span>הקול שמקריא</span>${seg('s-vg',wantG(),['f','אישה'],['m','גבר'])}</div>
+    <div class="setrow"><label for="v-he">קול בעברית</label><select id="v-he" class="vsel">${vopts('he-IL')}</select><button class="btn ghost sm" id="t-he">בדיקה</button></div>
+    <div class="setrow"><label for="v-en">קול באנגלית</label><select id="v-en" class="vsel">${vopts('en-US')}</select><button class="btn ghost sm" id="t-en">בדיקה</button></div>
+    <p class="note">כשאין במכשיר קול בגוף שבחרתם, האפליקציה משנה את גובה הצליל של הקול הקיים. קול ייעודי נשמע טוב יותר. ההקראה בעברית מוסיפה ניקוד ומקריאה מספרים כמו בכיתה ("שלוש כפול ארבע").</p>
+    ${noHe?'<p class="note"><b>במכשיר הזה לא נמצא קול בעברית</b>, ולכן ההוראות מוצגות כטקסט בלבד. ב־Windows: הגדרות ← זמן ושפה ← דיבור ← הוספת קול "עברית". באנדרואיד: הגדרות ← נגישות ← המרת טקסט לדיבור ← מנוע Google ← התקנת נתוני קול ← עברית. אחרי ההתקנה צריך לפתוח מחדש את הדפדפן.</p>':''}</div>
   <div class="panel"><h2>העברת ההתקדמות למכשיר אחר</h2>
-    <p class="note">בלי הרשמה: יוצרים קוד במכשיר הזה, שולחים אותו לעצמך (למשל בוואטסאפ), ומדביקים אותו במכשיר השני. הקוד מחליף את ההתקדמות שבמכשיר השני.</p>
+    <p class="note">בלי הרשמה: יוצרים קוד במכשיר הזה, שולחים אותו לעצמכם (למשל בוואטסאפ), ומדביקים אותו במכשיר השני. הקוד מחליף את ההתקדמות שבמכשיר השני.</p>
     <div class="row"><button class="btn ghost" id="mk">יצירת קוד</button><button class="btn ghost" id="cp" hidden>העתקה</button></div>
     <textarea id="code-out" class="code" rows="3" readonly hidden></textarea>
-    <label for="code-in" class="note">יש לך קוד ממכשיר אחר? הדביקי אותו כאן:</label>
+    <label for="code-in" class="note">יש לכם קוד ממכשיר אחר? מדביקים אותו כאן:</label>
     <textarea id="code-in" class="code" rows="3" placeholder="PT1.…"></textarea>
     <div class="row"><button class="btn ghost" id="ld">טעינת הקוד</button></div><p class="note" id="xfer" role="status"></p></div>
-  <div class="panel"><p class="note">ההתקדמות נשמרת אוטומטית בדפדפן של המכשיר הזה. כדי להמשיך במכשיר אחר, משתמשים בקוד ההעברה שלמעלה.${('speechSynthesis' in window)&&!voiceFor('he-IL')?' במכשיר הזה לא נמצא קול בעברית, ולכן ההוראות מוצגות כטקסט בלבד. האנגלית מושמעת כרגיל.':''}</p>
+  <div class="panel"><p class="note">ההתקדמות נשמרת אוטומטית בדפדפן של המכשיר הזה. כדי להמשיך במכשיר אחר, משתמשים בקוד ההעברה שלמעלה.</p>
     <div class="row"><button class="btn ghost" id="reset">איפוס כל ההתקדמות</button></div></div>`;
   bindTop();
+  const bindSeg=(id,fn)=>document.querySelectorAll(`#${id} button`).forEach(b=>b.onclick=()=>{document.querySelectorAll(`#${id} button`).forEach(x=>x.setAttribute('aria-pressed',x===b));fn(b.dataset.v);save()});
+  bindSeg('s-kid',v=>{S.kid=v});
+  bindSeg('s-pet',v=>{S.pet.g=v});
+  bindSeg('s-vg',v=>{S.voice=Object.assign({},S.voice||{},{g:v,he:'',en:''});document.getElementById('v-he').innerHTML=vopts('he-IL');document.getElementById('v-en').innerHTML=vopts('en-US');say([['שָׁלוֹם! כָּכָה נִשְׁמָע הַקּוֹל הַזֶּה.','he'],['Hello! This is my voice.','en']])});
+  ['he','en'].forEach(k=>{document.getElementById('v-'+k).onchange=e=>{S.voice=Object.assign({g:wantG()},S.voice||{},{[k]:e.target.value});save()};
+    document.getElementById('t-'+k).onclick=()=>say(k==='he'?[[`שָׁלוֹם! שָׁלוֹשׁ כָּפוּל אַרְבַּע זֶה 12. ${K('בּוֹאִי','בּוֹא')} נִלְמַד יַחַד!`,'he']]:[['b, as in ball. d, as in dog.','en']])});
   const r=document.getElementById('reset');let armed=false;
   r.onclick=()=>{if(!armed){armed=true;r.textContent='בטוח? ללחוץ שוב כדי למחוק הכול';setTimeout(()=>{armed=false;r.textContent='איפוס כל ההתקדמות'},4000);return}
-    S=fresh();save();renderOnboard()};
+    S=fresh();save();renderStart()};
   const out=document.getElementById('code-out'),st=document.getElementById('xfer'),cp=document.getElementById('cp');
-  document.getElementById('mk').onclick=async()=>{stopClock();out.value=await packCode();out.hidden=false;cp.hidden=false;out.select();st.textContent='הקוד מוכן. העתיקי אותו ושלחי למכשיר השני.'};
-  cp.onclick=async()=>{try{await navigator.clipboard.writeText(out.value);st.textContent='הקוד הועתק.'}catch(e){out.select();st.textContent='סמני את הקוד והעתיקי ידנית.'}};
+  document.getElementById('mk').onclick=async()=>{stopClock();out.value=await packCode();out.hidden=false;cp.hidden=false;out.select();st.textContent='הקוד מוכן. מעתיקים אותו ושולחים למכשיר השני.'};
+  cp.onclick=async()=>{try{await navigator.clipboard.writeText(out.value);st.textContent='הקוד הועתק.'}catch(e){out.select();st.textContent='אפשר לסמן את הקוד ולהעתיק ידנית.'}};
   let armedL=false;const ld=document.getElementById('ld');
   ld.onclick=async()=>{const v=document.getElementById('code-in').value;if(!v.trim()){st.textContent='קודם מדביקים קוד בתיבה.';return}
-    let o;try{o=await unpackCode(v)}catch(e){st.textContent='הקוד לא תקין. בדקי שהעתקת את כולו, מההתחלה ועד הסוף.';return}
+    let o;try{o=await unpackCode(v)}catch(e){st.textContent='הקוד לא תקין. כדאי לבדוק שהעתקתם את כולו, מההתחלה ועד הסוף.';return}
     if(!armedL){armedL=true;ld.textContent='בטוח? ההתקדמות כאן תוחלף. ללחוץ שוב';setTimeout(()=>{armedL=false;ld.textContent='טעינת הקוד'},5000);return}
-    S=Object.assign(fresh(),o);save();S.pet?renderHome(`חזרתי! אני ${S.pet.name}, וכל ההתקדמות כאן.`):renderOnboard()};
+    S=Object.assign(fresh(),o);save();S.pet&&S.kid&&S.voice?renderHome(`חָזַרְתִּי! אֲנִי ${S.pet.name}, וְכָל הַהִתְקַדְּמוּת כָּאן.`):renderStart()};
 }
 
 /* ---------- boot ---------- */
-S.pet?renderHome():renderOnboard();
+if(S.pet&&!S.pet.g)S.pet.g='m';
+renderStart();
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script><!--pwa-->
 </body><!--pwa-->
