@@ -310,6 +310,67 @@ table.ttab small{color:var(--muted)}
 .sheep{display:flex;flex-direction:column;gap:2px;font-size:22px;line-height:1.1}
 .moon{font-size:46px;letter-spacing:.2em}
 .legend .lg{vertical-align:middle}
+.eyebrow.center{text-align:center}
+.scene{direction:ltr;position:relative;width:100%;aspect-ratio:16/10;max-height:58vh;overflow:hidden;border-radius:24px;border:2px solid var(--line);background:#BFE6FF;user-select:none;-webkit-user-select:none}
+.scene .sprite{position:absolute;width:22%;z-index:3;transition:left 1.2s ease-in-out,right 1.1s ease-in-out,bottom .8s ease}
+.sprite.walk svg{animation:bob .3s ease-in-out infinite alternate}
+@keyframes bob{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-7%) rotate(4deg)}}
+.sprite.asleep svg{transform:rotate(-14deg);filter:brightness(.75)}
+
+.sbub{direction:rtl;pointer-events:none;position:absolute;top:4%;left:50%;transform:translateX(-50%);width:max-content;max-width:84%;background:var(--surface);color:var(--ink);border:2px solid var(--line);border-radius:18px;padding:6px 14px;font-size:17px;line-height:1.4;text-align:center;z-index:6}
+.apanel{gap:10px}
+.apanel.locked .copt{pointer-events:none}
+.pad.small{width:min(320px,100%)}
+.pad.small button{min-height:52px;font-size:24px}
+.speak.sm{width:60px;height:60px;font-size:26px}
+.copt .ballopt{font-size:30px;font-weight:700}
+.sky{position:absolute;inset:0;background:linear-gradient(#8fd0ff,#e2f4ff)}
+.clouds{position:absolute;top:5%;left:0;width:200%;font-size:clamp(24px,6vw,40px);white-space:nowrap;transition:transform 2.5s ease-in-out}
+.clouds span{margin-inline-start:14%}
+.world{position:absolute;left:0;top:0;bottom:0;width:500%;transition:transform 2.5s ease-in-out}
+.ground{position:absolute;left:0;right:0;bottom:0;height:38%;background:#7cc46b}
+.path{position:absolute;left:0;right:0;bottom:10%;height:13%;background:#e9cf96}
+.tree{position:absolute;font-size:clamp(26px,6vw,46px);transform:translateX(-50%)}
+.obst{position:absolute;bottom:13%;font-size:clamp(28px,7vw,52px);transform:translateX(-50%);transition:opacity .6s,transform .6s;z-index:2}
+.obst.passed{opacity:.3;transform:translateX(-50%) scale(.75)}
+.obst.ball{font-size:clamp(20px,4vw,32px);bottom:12%}
+.obst.kick{animation:kick 1.6s ease-out forwards}
+@keyframes kick{to{transform:translate(-50%,0) translate(260%,-180%) rotate(720deg)}}
+.kitchen{position:absolute;inset:0;background:linear-gradient(#FFEBD3 66%,#D8A874 66%)}
+.bowlspot{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);width:42%;z-index:2}
+.bowlspot svg{width:100%;height:auto}
+.jar{position:absolute;top:34%;display:flex;flex-direction:column;align-items:center;font-size:clamp(30px,7vw,46px);line-height:1.1;background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:6px 10px;cursor:pointer;box-shadow:0 4px 0 var(--line);z-index:4}
+.jar small{font-size:13px;color:var(--ink)}
+.jar.food{left:24%}.jar.vit{right:5%}
+.drop{position:absolute;top:44%;font-size:20px;z-index:5;animation:fall .6s ease-in forwards}
+@keyframes fall{to{transform:translate(var(--dx,0),260%)}}
+.recipe{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;align-items:center;background:var(--surface);border:2px dashed var(--accent);border-radius:16px;padding:8px 14px;font-size:18px}
+.recipe span{display:flex;align-items:center;gap:6px}
+.bathroom{position:absolute;inset:0;background:linear-gradient(#DDF0F7 70%,#B7D6E2 70%)}
+.tub{position:absolute;left:30%;bottom:6%;width:56%;height:44%;border:6px solid #FFFFFF;background:#F2F6FA;border-radius:8px 8px 70px 70px;overflow:hidden;box-shadow:0 0 0 3px #9DB4C2;z-index:4;pointer-events:none}
+.water{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#86CBF4,#4FA3E0);transition:height 2s ease}
+.faucet{position:absolute;left:80%;bottom:50%;font-size:clamp(28px,6vw,40px);z-index:5}
+.flow{position:absolute;left:20%;top:85%;width:7px;height:0;background:#4FA3E0;border-radius:4px;transition:height .4s}
+.flow.on{height:clamp(50px,14vw,110px)}
+.dirt{position:absolute;width:22%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#6E4A2A 0 45%,rgba(110,74,42,0) 72%);border:0;padding:0;cursor:pointer;transform:translate(-50%,-50%);transition:opacity .6s}
+.sprite:not(.inbath) .dirt{pointer-events:none}
+.sprite.inbath .dirt{animation:pulse 1.2s infinite}
+.dirt.gone{opacity:0;pointer-events:none}
+.towel{position:absolute;right:4%;top:20%;z-index:6;font:inherit;font-size:20px;font-weight:700;background:var(--surface);border:2px solid var(--accent);border-radius:16px;padding:8px 14px;cursor:pointer;box-shadow:0 4px 0 var(--accent-deep)}
+.field{position:absolute;inset:0;background:linear-gradient(#BDE5FF 45%,#86CF6E 45%)}
+.fball{position:absolute;left:8%;bottom:22%;font-size:clamp(24px,6vw,36px);z-index:4}
+.fball.throw{animation:throw .9s ease-out forwards}
+@keyframes throw{50%{transform:translate(220%,-260%) rotate(300deg)}100%{transform:translate(460%,0) rotate(600deg)}}
+.night{position:absolute;inset:0;background:linear-gradient(#1D2B53,#3B4A7A);transition:filter 2s}
+.scene.dark .night{filter:brightness(.55)}
+.stars{position:absolute;top:8%;left:8%;font-size:20px;letter-spacing:.5em}
+.moon2{position:absolute;top:5%;right:8%;font-size:clamp(30px,7vw,46px)}
+.fence{position:absolute;left:58%;bottom:12%;width:9%;height:22%;background:repeating-linear-gradient(90deg,#C99A5B 0 20%,transparent 20% 40%);border-top:7px solid #C99A5B}
+.bed{position:absolute;left:2%;bottom:5%;width:30%;height:13%;background:#E86A8A;border-radius:16px}
+.jsheep{position:absolute;left:40%;bottom:14%;font-size:clamp(28px,7vw,44px);z-index:4;animation:jumpfence 1.6s ease-in-out forwards}
+@keyframes jumpfence{50%{transform:translate(110%,-140%)}100%{transform:translate(250%,0);opacity:0}}
+.sheepc{position:absolute;right:4%;bottom:5%;color:#FFFFFF;font-weight:700;font-size:22px;z-index:4}
+.zz{position:absolute;left:24%;bottom:44%;font-size:34px;z-index:5;animation:breathe 2s infinite}
 @media (prefers-reduced-motion: reduce){*,*::before{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 </style>
 </head><!--pwa-->
@@ -1453,12 +1514,190 @@ function renderCare(done){
    <section class="room"><div class="stage">${petEl()}<div class="bubble" id="bubble">${esc(line)}</div></div></section>
    <div class="meters">${METERS.map(([k,ic,lb])=>{const v=meter(k);return `<div class="mtr ${v<=1?'low':''}" aria-label="${lb}: ${v} מתוך 5"><span class="mic">${ic}</span><span class="mbar">${[0,1,2,3,4].map(i=>`<i class="${i<v?'on':''}"></i>`).join('')}</span><small>${lb}</small></div>`}).join('')}</div>
    <div class="cares">${CARE.map(c=>{const v=meter(c.m);return `<button class="care ${v<=2?'need':''}" data-id="${c.id}"><span class="cic">${c.icon}</span><b>${c.label}</b><small>${v<=2?'צריך עכשיו!':v>=5?'מלא':'&nbsp;'}</small></button>`}).join('')}</div>
-   <p class="note center">כל טיפול הוא משימה קטנה: תרגיל, שבר או מילה באנגלית.</p>`;
+   <p class="note center">בכל טיפול ${esc(pname())} עושה משהו, ואתם עוזרים: פותרים תרגיל, ממלאים שבר או בוחרים מילה באנגלית.</p>`;
   bindTop();
   if(done){const [a,ch]=CARE_ANIM[done];anim(a,2600);hearts(4,ch);narrate(line,0)}else narrate(`הַבַּיִת שֶׁל ${pn}. ${line} מָה נַעֲשֶׂה?`);
-  app.querySelectorAll('.care').forEach(b=>b.onclick=()=>runSession('care','care-'+b.dataset.id));
+  app.querySelectorAll('.care').forEach(b=>b.onclick=()=>{const r=SCENES[b.dataset.id]();if(r&&r.catch)r.catch(()=>{})});
 }
 function careDone(sess){const id=sess.arg.replace('care-','');setMeter(CARE.find(c=>c.id===id).m);S.rounds++;save();renderCare(id)}
+
+/* ======================= INTERACTIVE CARE SCENES =======================
+   Each care action is a small animated scene. The pet moves and acts in the scene;
+   exercises are part of the action (an obstacle on the walk, the water in the tub,
+   the scoops in the bowl, the ball to throw, the sheep to count). */
+function padSmall(){return `<div class="pad small" id="spad">${[1,2,3,4,5,6,7,8,9].map(d=>`<button data-d="${d}">${d}</button>`).join('')}<button data-d="del" aria-label="מחיקה">⌫</button><button data-d="0">0</button><button data-d="ok" class="go" aria-label="בדיקה">✓</button></div>`}
+// one question inside a scene: same rules as everywhere (hint, picture, and only then the answer)
+function askStep(step,el,onRight,track,opts={}){
+  let wrong=0,inp={};const fields={num:['v'],frac:['n','d']}[step.type]||[];let active=fields[0]||null;window.__astep=step;
+  const box=k=>`<button class="fb ${active===k?'on':''}" data-k="${k}" aria-label="${({v:'תשובה',n:'מונה',d:'מכנה'})[k]}">${inp[k]?fmt(inp[k]):'?'}</button>`;
+  const inputHTML=()=>step.type==='num'?`<div class="numin">${box('v')}</div>`:step.type==='frac'?`<div class="frin" dir="ltr"><div class="fcol">${box('n')}<hr>${box('d')}</div></div>`
+    :`<div class="copts">${step.opts.map(o=>`<button class="copt" data-v="${o.v}">${o.d}</button>`).join('')}</div>`;
+  el.hidden=false;
+  el.innerHTML=`${opts.title?`<p class="eyebrow">${opts.title}</p>`:''}<p class="msg q" id="aq">${ltrMath(step.q.d)}</p>${opts.replay?'<button class="speak sm" id="arep" aria-label="להשמיע שוב">🔊</button>':''}<div class="ainp" id="ainp">${inputHTML()}</div><div id="ahelp" hidden></div>${fields.length?padSmall():''}`;
+  const redraw=()=>{document.getElementById('ainp').innerHTML=inputHTML();bindBoxes()};
+  const bindBoxes=()=>{el.querySelectorAll('.fb').forEach(b=>b.onclick=()=>{active=b.dataset.k;redraw()});
+    el.querySelectorAll('.copt').forEach(b=>b.onclick=()=>{if(b.disabled||el.classList.contains('locked'))return;
+      if(b.dataset.v===String(step.a)){b.classList.add('yes');done()}else{b.classList.add('nope');b.disabled=true;miss();el.classList.add('locked');setTimeout(()=>el.classList.remove('locked'),1400)}})};
+  bindBoxes();
+  const r=document.getElementById('arep');if(r)r.onclick=()=>say(step.parts||[[step.q.s,'he']]);
+  el.querySelectorAll('#spad button').forEach(b=>b.onclick=()=>{const d=b.dataset.d;if(!active)return;
+    if(d==='ok')return check();if(d==='del')inp[active]=(inp[active]||'').slice(0,-1);else if((inp[active]||'').length<6)inp[active]=(inp[active]||'')+d;redraw()});
+  function check(){if(fields.some(k=>!inp[k]))return;const v=k=>+inp[k];
+    const ok=step.type==='num'?v('v')===step.a:(step.equiv?(v('d')>0&&v('n')*step.a.d===step.a.n*v('d')):(v('n')===step.a.n&&v('d')===step.a.d));
+    if(ok)done();else{miss();inp={};active=fields[0];redraw()}}
+  function miss(){wrong++;track.used++;S.hints++;anim('think',1200);const hs=step.hints||[];const h=document.getElementById('ahelp');h.hidden=false;
+    let hint=wrong<=hs.length?hs[wrong-1]:null;
+    if(!hint){const a=step.type==='frac'?frH(step.a.n,step.a.d):step.type==='choice'?(step.opts.find(o=>o.v===step.a)||{}).d:fmt(step.a);
+      hint={d:step.type==='choice'?`התשובה היא: ${a}. לחצו עליה.`:`התשובה היא ${a}. כתבו אותה.`,s:'הנה התשובה. כתבו אותה ונמשיך.'}}
+    h.innerHTML=`<div class="helpcard"><p>${ltrMath(hint.d)}</p>${hint.vis?`<div class="vis">${hint.vis}</div>`:''}</div>`;narrate(hint.parts||[[hint.s||sp(hint.d),'he']],0)}
+  function done(){el.querySelectorAll('button').forEach(b=>b.disabled=true);const ok=step.ok||{d:pick(['נכון!','יופי!','מצוין!'])};
+    const h=document.getElementById('ahelp');h.hidden=false;h.innerHTML=`<p class="msg okmsg">${ltrMath(ok.d)}</p>`;
+    narrate(ok.parts||[[ok.s||sp(ok.d),'he']],0);setTimeout(onRight,900)}
+  narrate(step.parts||[[step.q.s,'he']]);
+}
+const wait=ms=>new Promise((r,j)=>setTimeout(()=>document.getElementById('scene')?r():j('left'),ms)); // stops a scene she left
+function sceneShell(title,stage,extra=''){
+  app.innerHTML=`${topBar(true)}<p class="eyebrow center">${title}</p><div class="scene" id="scene">${stage}</div>${extra}<div class="apanel card" id="panel" hidden></div>`;bindTop();
+  return {scene:document.getElementById('scene'),panel:document.getElementById('panel')}}
+function sceneSay(text,parts){const b=document.getElementById('sbub');if(b){b.textContent=plain(text);b.hidden=false}narrate(parts||[[text,'he']],0)}
+function finishScene(id,track){
+  const T0=TOPIC['care-'+id]||{id:'care-'+id},st=tstat('care-'+id);finishTopic(T0,st,track.used===0);
+  S.treats++;setMeter(CARE.find(c=>c.id===id).m);S.rounds++;save();renderCare(id)}
+const ask=(step,panel,track,o)=>new Promise(res=>askStep(step,panel,res,track,o));
+const petSprite=(cls='',style='')=>`<div class="pet sprite idle ${cls}" id="pet" style="${style}">${petSVG(S.pet.type)}</div>`;
+
+/* ---------- walk: the pet walks, every obstacle is an exercise ---------- */
+async function sceneWalk(){
+  startClock();const pn=pname(),l=tstat('care-walk').lvl,track={used:0};
+  const obs=[['puddle','💧','שלולית'],['ducks','🦆🦆🦆','ברווזים חוצים'],['sign','🪧','שלט'],['log','🪵','בול עץ']];
+  let world=`<div class="sky"></div><div class="clouds" id="clouds">☁️<span>☁️</span><span>☁️</span><span>☁️</span><span>☁️</span></div><div class="world" id="world"><div class="ground"></div><div class="path"></div>`;
+  for(let i=0;i<24;i++)world+=`<span class="tree" style="left:${i*4.2+1}%;bottom:${46+(i%3)*4}%">${i%4===1?'🌲':'🌳'}</span>`;
+  obs.forEach((o,i)=>world+=`<span class="obst o-${o[0]}" style="left:${(i+1)*20+9}%">${o[1]}</span>`);
+  world+=`<span class="obst park" style="left:97%">🏞️</span><span class="obst ball" id="wball" style="left:99%">⚽</span></div>`;
+  const {scene,panel}=sceneShell(`טיול עם ${esc(pn)}`,world+petSprite('','left:10%;bottom:14%')+'<div class="sbub" id="sbub" hidden></div>');
+  const W=document.getElementById('world'),C=document.getElementById('clouds');
+  const walkTo=async seg=>{const p=document.getElementById('pet');p.classList.add('walk');W.style.transform=`translateX(-${seg*20}%)`;C.style.transform=`translateX(-${seg*4}%)`;await wait(2500);p.classList.remove('walk')};
+  sceneSay(`יוצאים לטיול! ${pn} ${PG('יודע','יודעת')} את הדרך לפארק.`);
+  await wait(1200);
+  const D=l===0?ri(4,9)*100:ri(10,30)*100,first=ri(2,D/100-2)*100+ri(1,9)*10;
+  const qs=[
+   {intro:'אוי, שלולית! כדי לקפוץ מעליה צריך לפתור:',step:{type:'num',q:Q(`הפארק במרחק ${fmt(D)} מטר. הלכנו ${fmt(first)} מטר. כמה מטר נשארו?`),a:D-first,hints:[H('כל הדרך, פחות מה שכבר הלכנו – חיסור.'),H(`${D} − ${first} = ?`)]}},
+   {intro:'משפחת ברווזים חוצה את השביל. נספור אותם:',step:(()=>{const k=ri(2,l===0?4:6),n=ri(3,l===2?9:6);return {type:'num',q:Q(`עוברות ${k} משפחות ברווזים, ובכל משפחה ${n} ברווזונים. כמה ברווזונים עוברים? כמה זה ${k} × ${n}?`),a:k*n,hints:[H(`ספרו בקפיצות של ${n}.`),H(`${k} × ${n} – לוח הכפל של ${n}.`,sheep(k,n).replace(/🐑/g,'🐤'))]}})()},
+   {intro:'יש פה שלט באנגלית!',step:enStep(EN_WALK)},
+   {intro:'בול עץ חוסם את הדרך. כדי לעבור:',step:(()=>{const q=pick(l===0?[2]:[2,3,4]),N=q*ri(2,l===2?25:9)*10;return {type:'num',q:{d:`עד עכשיו הלכנו ${frH(1,q)} מהדרך. כל הדרך היא ${N} מטר. כמה מטר הלכנו?`,s:`עד עכשיו הלכנו ${fracW(1,q)} מהדרך. כל הדרך היא ${N} מטר. כמה מטר הלכנו?`},a:N/q,hints:[H(`מחלקים את ${N} ל-${q} חלקים שווים.`),H(`${N} : ${q} = ?`)]}})()}];
+  for(let i=0;i<qs.length;i++){
+    await walkTo(i+1);anim('think',900);sceneSay(qs[i].intro);await wait(1600);
+    await ask(qs[i].step,panel,track,{title:`${obs[i][2]} · ${i+1} מתוך 4`});
+    panel.hidden=true;const ob=scene.querySelectorAll('.obst')[i];anim('jump',1100);await wait(500);ob.classList.add('passed');await wait(700);
+  }
+  await walkTo(5-0.6);sceneSay(`הגענו לפארק! ${pn} ${PG('רץ','רצה')} לכדור!`);
+  const p=document.getElementById('pet');p.classList.add('walk');p.style.left='40%';await wait(1200);p.classList.remove('walk');await wait(1400);anim('spin',1600);document.getElementById('wball').classList.add('kick');await wait(1800);
+  finishScene('walk',track);
+}
+
+/* ---------- feed: she pours the scoops herself (fractions you can see) ---------- */
+function sceneFeed(){
+  startClock();const pn=pname(),l=tstat('care-feed').lvl,track={used:0},fw=foodW();
+  let d,a,k=1;if(l===0){d=pick([3,4]);a=d-1}else if(l===1){d=pick([4,5,6]);a=ri(1,d-1)}else{d=pick([2,3,4]);k=pick([2,3]);a=ri(1,d-1)}
+  const D=d*k,needF=a*k,needV=D-a*k;let pours=[];window.__feed={needF,needV};
+  const recipe=`<div class="recipe"><b>המתכון של ${esc(pn)}</b><span><i class="lg" style="background:${FOODC}"></i>${fw}: ${frH(a,d)}</span><span><i class="lg" style="background:${VITC}"></i>ויטמינים: ${frH(d-a,d)}</span></div>`;
+  const stage=`<div class="kitchen"></div><div class="bowlspot" id="bowl"></div>
+    <button class="jar food" id="jf" aria-label="${fw}">🛍️<small>${fw}</small></button><button class="jar vit" id="jv" aria-label="ויטמינים">🫙<small>ויטמינים</small></button>
+    ${petSprite('','left:2%;bottom:6%;width:20%')}<div class="sbub" id="sbub" hidden></div>`;
+  const {scene,panel}=sceneShell(`ארוחה ל${esc(pn)}`,stage,`${recipe}<div class="row"><button class="btn ghost" id="undo">↺ להחזיר</button><button class="btn" id="serve">להגיש ✓</button></div><p class="note center" id="fnote">הקערה מחולקת ל-${D} חלקים. כל לחיצה על שק או צנצנת ממלאת חלק אחד.</p>`);
+  const bowl=document.getElementById('bowl');
+  const draw=()=>{const parts=[];pours.forEach(c=>parts.push({f:1/D,c:c==='f'?FOODC:VITC}));bowl.innerHTML=bowlSVG(parts,D).replace('<div class="legend">','<div class="legend" hidden>')};
+  draw();
+  const intro=`הקערה מחולקת ל-${D} חלקים. לפי המתכון צריך ${fracW(a,d)} ${fw}, ו${fracW(d-a,d)} ויטמינים. לחצו על השק ועל הצנצנת כדי למלא.`;
+  sceneSay(`${PG('אני רעב','אני רעבה')}! בואו נכין לי ארוחה לפי המתכון.`,[[`${PG('אני רעב','אני רעבה')}! בואו נכין לי ארוחה לפי המתכון.`,'he'],[intro,'he']]);
+  const pour=(c,btn)=>{if(pours.length>=D){sceneSay('הקערה כבר מלאה! אפשר להגיש, או להחזיר חלק.');return}
+    const drop=document.createElement('span');drop.className='drop';drop.textContent=c==='f'?'🟤':'🟢';const x0=btn.offsetLeft+btn.offsetWidth/2;drop.style.left=x0+'px';drop.style.setProperty('--dx',(scene.clientWidth/2-x0)+'px');scene.appendChild(drop);setTimeout(()=>drop.remove(),700);
+    pours.push(c);setTimeout(draw,450);const nf=pours.filter(x=>x==='f').length,nv=pours.length-nf;
+    document.getElementById('fnote').innerHTML=`יש בקערה ${frH(nf,D)} ${fw} ו-${frH(nv,D)} ויטמינים.`};
+  document.getElementById('jf').onclick=e=>pour('f',e.currentTarget);document.getElementById('jv').onclick=e=>pour('v',e.currentTarget);
+  document.getElementById('undo').onclick=()=>{pours.pop();draw()};
+  let tries=0;
+  document.getElementById('serve').onclick=async()=>{
+    const nf=pours.filter(x=>x==='f').length,nv=pours.length-nf;
+    if(nf===needF&&nv===needV){document.querySelectorAll('#undo,#serve,.jar').forEach(b=>b.disabled=true);
+      sceneSay(k>1?`בדיוק! ${a}/${d} זה כמו ${needF}/${D}. יאמי!`:'בדיוק לפי המתכון! יאמי!',[[k>1?`בדיוק! ${fracW(a,d)} זה כמו ${fracW(needF,D)}.`:'בדיוק לפי המתכון!','he']]);
+      const p=document.getElementById('pet');p.style.left='34%';await wait(1300);anim('eat',2600);
+      for(let i=D;i>=0;i--){pours=pours.slice(0,i);draw();await wait(260)}hearts(3,'💛');await wait(900);finishScene('feed',track);return}
+    tries++;track.used++;S.hints++;anim('think',1200);
+    let msg;if(pours.length<D)msg=`הקערה עוד לא מלאה. יש בה ${pours.length===1?'חלק אחד':pours.length+' חלקים'} מתוך ${D}.`;
+    else if(k>1&&tries===1)msg=`הקערה מחולקת ל${plur(D)}. ${fracW(a,d)} זה כמה ${plur(D)}? כל ${fracW(1,d)} הוא ${k} חלקים בקערה.`;
+    else msg=`צריך ${needF} חלקים של ${fw} ו-${needV} חלקים של ויטמינים. יש עכשיו ${nf} ו-${nv}.`;
+    sceneSay(msg);
+  };
+}
+
+/* ---------- bath: fill the tub, jump in, scrub the dirt spots, dry ---------- */
+async function sceneBath(){
+  startClock();const pn=pname(),l=tstat('care-bath').lvl,track={used:0};
+  const stage=`<div class="bathroom"></div><div class="tub" id="tub"><div class="water" id="water"></div><div class="tubfront"></div></div><div class="faucet" id="faucet">🚰<span class="flow" id="flow"></span></div>
+    ${petSprite('','left:4%;bottom:10%;width:24%')}<div class="sbub" id="sbub" hidden></div><button class="towel" id="towel" hidden>🧺 מגבת</button>`;
+  const {scene,panel}=sceneShell(`מקלחת ל${esc(pn)}`,stage);
+  const water=document.getElementById('water'),pet=document.getElementById('pet');
+  // dirt spots on the pet
+  [[30,28],[66,36],[48,48]].forEach(([x,y],i)=>{const s=document.createElement('button');s.className='dirt';s.dataset.i=i;s.style.left=x+'%';s.style.top=y+'%';s.setAttribute('aria-label','כתם');pet.appendChild(s)});
+  let C,W,step;
+  if(l===0){C=ri(4,9)*10;W=ri(1,C/10-2)*10+ri(1,9);step={type:'num',q:Q(`באמבטיה יש מקום ל-${C} ליטר. כבר יש בה ${W} ליטר. כמה ליטר עוד צריך?`),a:C-W,hints:[H('מה שצריך פחות מה שיש – חיסור.'),H(`${C} − ${W} = ?`)]}}
+  else if(l===1){const b=ri(4,9),kk=ri(3,8);W=ri(5,30);C=W+b*kk;step={type:'num',q:Q(`חסרים ${C-W} ליטר, וממלאים בדלי של ${b} ליטר. כמה דליים צריך?`),a:kk,hints:[H(`כמה פעמים ${b} נכנס ב-${C-W}?`),H(`${C-W} : ${b} = ?`)]}}
+  else{C=ri(3,9)*12;const q=pick([3,4]);W=C/q;step={type:'num',q:{d:`האמבטיה מלאה ב-${frH(1,q)}. מלאה לגמרי יש בה ${C} ליטר. כמה ליטר עוד צריך?`,s:`האמבטיה מלאה ב${fracW(1,q)}. מלאה לגמרי יש בה ${C} ליטר. כמה ליטר עוד צריך?`},a:C-W,hints:[H(`קודם: כמה זה ${fracW(1,q)} מ-${C}? ${C} : ${q}.`),H(`${C} − ${C/q} = ?`)]}}
+  water.style.height=(W/C*70)+'%';
+  sceneSay(`${PG('אני מלוכלך','אני מלוכלכת')} מהטיול… צריך למלא את האמבטיה!`);await wait(1500);
+  await ask(step,panel,track,{title:'ממלאים את האמבטיה'});panel.hidden=true;
+  document.getElementById('flow').classList.add('on');water.style.height='70%';sceneSay('המים זורמים…');await wait(2200);document.getElementById('flow').classList.remove('on');
+  pet.style.left='40%';pet.style.bottom='30%';anim('jump',900);await wait(1000);pet.classList.add('inbath');sceneSay('קפצתי פנימה! עכשיו לשפשף את הכתמים. לחצו על כתם.');
+  const spotQs=[enStep(EN_BATH),(()=>{const n=pick([3,4,6,7,8]),kk=ri(2,9);return {type:'num',q:Q(`כדי לנקות את הכתם: כמה זה ${kk} × ${n}?`),a:kk*n,hints:[H(`לוח הכפל של ${n}.`),H(`ספרו בקפיצות של ${n}, ${kk} פעמים.`)]}})(),enStep(EN_BATH)];
+  let cleaned=0;
+  await new Promise(res=>{pet.querySelectorAll('.dirt').forEach(sp_=>sp_.onclick=async()=>{if(sp_.dataset.busy)return;pet.querySelectorAll('.dirt').forEach(x=>x.dataset.busy=1);
+    await ask(spotQs[cleaned],panel,track,{title:`כתם ${cleaned+1} מתוך 3`});panel.hidden=true;sp_.classList.add('gone');hearts(3,'🫧');cleaned++;
+    pet.querySelectorAll('.dirt').forEach(x=>delete x.dataset.busy);if(cleaned===3)res();else sceneSay(`נשארו עוד ${3-cleaned} כתמים.`)})});
+  sceneSay(`${PG('אני נקי','אני נקייה')}! עכשיו מגבת. לחצו על המגבת.`);const tw=document.getElementById('towel');tw.hidden=false;
+  await new Promise(res=>tw.onclick=res);tw.hidden=true;pet.classList.remove('inbath');pet.style.left='66%';pet.style.bottom='10%';anim('wiggle',1600);hearts(5,'💧');water.style.height='0%';await wait(1800);
+  finishScene('bath',track);
+}
+
+/* ---------- play: throw the right ball, the pet fetches it ---------- */
+async function scenePlay(){
+  startClock();const pn=pname(),l=tstat('care-play').lvl,track={used:0};
+  const stage=`<div class="field"></div>${petSprite('','right:6%;left:auto;bottom:14%;width:20%')}<span class="fball" id="fball" hidden>⚽</span><div class="sbub" id="sbub" hidden></div>`;
+  const {scene,panel}=sceneShell(`משחק עם ${esc(pn)}`,stage);
+  sceneSay(`בואו נשחק בכדור! הקשיבו, וזרקו את הכדור הנכון.`);await wait(1500);
+  for(let r=0;r<3;r++){
+    let step;
+    if(l===0){const L=pick(unlocked()),opts=shuffle([L,...distract(L,2)]);
+      step={type:'choice',q:{d:`איזו אות שמעתם? זרקו את הכדור שלה.`,s:''},parts:[['איזו אות שמעתם?','he'],[`${L}. ${L}, as in ${WORD[L][0]}.`,'en']],a:L,opts:opts.map(x=>({v:x,d:`<span class="en ballopt">${x}</span>`})),
+        hints:[{d:`<span class="en">${L.toUpperCase()} ${L}</span> – ${WORD[L][0]} ${WORD[L][1]}`,parts:[[`${L}, as in ${WORD[L][0]}.`,'en']]}]}}
+    else{const [w,emo]=pick(wordPool());const others=shuffle(WORDS.filter(x=>x[0]!==w&&(l===1||x[0].slice(1)===w.slice(1)))).concat(shuffle(WORDS.filter(x=>x[0]!==w))).filter((x,i,arr)=>arr.findIndex(y=>y[0]===x[0])===i).slice(0,2);
+      step={type:'choice',q:{d:`איזו מילה שמעתם? זרקו את הכדור שלה.`,s:''},parts:[['איזו מילה שמעתם?','he'],[w,'en']],a:w,opts:shuffle([w,...others.map(x=>x[0])]).map(x=>({v:x,d:`<span class="en ballopt">${x}</span>`})),
+        hints:[{d:`המילה מתחילה ב-<b class="en">${w[0]}</b>.`,parts:[[w,'en'],[`${w[0]}.`,'en']]},{d:`<span class="en">${w}</span> ${emo}`,parts:[[w,'en'],[w.split('').join('. ')+'.','en']]}]}}
+    step.ok={d:'זריקה טובה!',s:'זריקה טובה!'};
+    await ask(step,panel,track,{title:`זריקה ${r+1} מתוך 3`,replay:true});panel.hidden=true;
+    const ball=document.getElementById('fball'),pet=document.getElementById('pet');ball.hidden=false;ball.className='fball';void ball.offsetWidth;ball.classList.add('throw');
+    await wait(900);pet.classList.add('walk');pet.style.right='58%';await wait(1100);pet.classList.remove('walk');ball.hidden=true;anim('jump',700);
+    await wait(700);pet.classList.add('walk');pet.style.right='6%';await wait(1100);pet.classList.remove('walk');hearts(2,'⚽');sceneSay(pick([`${PG('הבאתי','הבאתי')} את הכדור!`,'עוד פעם! עוד פעם!','איזה כיף!']));await wait(1200);
+  }
+  anim('spin',1600);await wait(1500);finishScene('play',track);
+}
+
+/* ---------- sleep: every answer sends a sheep over the fence ---------- */
+async function sceneSleep(){
+  startClock();const pn=pname(),l=tstat('care-sleep').lvl,track={used:0},tabs=[[2,3,4,5],[2,3,4,5,6,7,8,9],[6,7,8,9]][l];
+  const stage=`<div class="night"><span class="stars">✨ ⭐ ✨ ⭐ ✨</span><span class="moon2">🌙</span></div><div class="fence"></div><div class="bed"></div>
+    ${petSprite('','left:6%;bottom:16%;width:22%')}<span class="zz" id="zz" hidden>💤</span><div class="sheepc" id="sc">🐑 0</div><div class="sbub" id="sbub" hidden></div>`;
+  const {scene,panel}=sceneShell(`לילה טוב, ${esc(pn)}`,stage);
+  sceneSay(`${PG('אני עייף','אני עייפה')}… בואו נספור כבשים. כל תשובה נכונה – כבשה קופצת מעל הגדר.`);await wait(1700);
+  const used=new Set();
+  for(let r=0;r<3;r++){let n,k;do{n=pick(tabs);k=pickK(n,null)}while(used.has(k+'x'+n));used.add(k+'x'+n);
+    await ask({type:'num',q:Q(`כמה זה ${k} × ${n}?`),a:k*n,hints:[H('הנה הכבשים, שורה אחרי שורה.',sheep(k,n)),H(`ספרו בקפיצות של ${n}.`)]},panel,track,{title:`כבשה ${r+1} מתוך 3`});
+    panel.hidden=true;const s=document.createElement('span');s.className='jsheep';s.textContent='🐑';scene.appendChild(s);await wait(1700);s.remove();
+    document.getElementById('sc').textContent=`🐑 ${r+1}`;if(r===1)sceneSay('אני כבר מתחיל להירדם…'.replace('מתחיל',PG('מתחיל','מתחילה')));}
+  document.getElementById('pet').classList.add('asleep');document.getElementById('zz').hidden=false;sceneSay('לילה טוב… זזז…');scene.classList.add('dark');await wait(2600);
+  finishScene('sleep',track);
+}
+const SCENES={walk:sceneWalk,feed:sceneFeed,bath:sceneBath,play:scenePlay,sleep:sceneSleep};
 
 /* ---------- boot ---------- */
 if(!S.topics)S.topics={};
