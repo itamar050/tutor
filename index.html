@@ -373,6 +373,18 @@ table.ttab small{color:var(--muted)}
 @keyframes jumpfence{50%{transform:translate(110%,-140%)}100%{transform:translate(250%,0);opacity:0}}
 .sheepc{position:absolute;right:4%;bottom:5%;color:#FFFFFF;font-weight:700;font-size:22px;z-index:4}
 .zz{position:absolute;left:24%;bottom:44%;font-size:34px;z-index:5;animation:breathe 2s infinite}
+.obuild{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;min-height:58px}
+.oslot{min-width:56px;height:52px;border-bottom:3px solid var(--line);font-family:var(--f-en);font-size:28px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 6px}
+.obuild.letters .oslot{min-width:36px}
+.oslot.on{border-color:var(--good-solid);color:var(--good-solid)}
+.otok{font-family:var(--f-en);font-size:28px;font-weight:700;min-width:52px;min-height:54px;padding:4px 14px;border-radius:14px;border:2px solid var(--line);background:var(--surface);cursor:pointer;box-shadow:0 4px 0 var(--line)}
+.otok.used{visibility:hidden}
+.story.en{font-family:var(--f-en);font-size:22px;text-align:left}
+.story.tapme.en{justify-content:flex-start;gap:0 2px;line-height:1.5}
+.story.tapme.en .tok{padding:0 3px}
+.bigword{font-size:clamp(40px,11vw,60px);font-weight:700}
+.copt .en{font-size:24px}
+.msg .emoji{font-size:64px}
 @media (prefers-reduced-motion: reduce){*,*::before{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 </style>
 </head><!--pwa-->
@@ -648,7 +660,7 @@ function renderHome(line){
   <h2>מה לומדים היום?</h2>
   <div class="topics">
     <button class="topic" id="go-times"><span class="topic-art" dir="ltr">3×4</span><b>לוח הכפל</b><small>${masteredFacts()} מתוך ${TOTAL_FACTS} תרגילים כבר בכיס</small></button>
-    <button class="topic" id="go-abc"><span class="topic-art en">a b c</span><b>אותיות ומילים באנגלית</b><small>${masteredLetters()} מתוך 26 אותיות קטנות</small></button>
+    <button class="topic" id="go-abc"><span class="topic-art en">a b c</span><b>אנגלית</b><small>אותיות, צלילים, ו-Unit 1: Food &amp; Drinks</small></button>
     <button class="topic" id="go-math"><span class="topic-art">${frH(3,4)}</span><b>חשבון – שבילים</b><small>שברים, בעיות מילוליות ועוד ${TOPICS.length} נושאים</small></button>
   </div>
   <footer class="foot"><button class="linkish" id="parents">פינת ההורים · ללחוץ ולהחזיק</button></footer>`;
@@ -660,7 +672,7 @@ function renderHome(line){
     else{anim('think',1400);speak('נגמרו החטיפים. כל תרגיל שפותרים מרוויח חטיף!')}};
   document.getElementById('trick').onclick=()=>{const t=TRICKS[rnd(open)];anim(t[1],2400);speak(`טריק: ${t[0]}!`+(open<TRICKS.length?` עוד טריקים נפתחים כשלומדים.`:''))};
   document.getElementById('go-times').onclick=renderTimesMenu;
-  document.getElementById('go-abc').onclick=()=>runSession('abc');
+  document.getElementById('go-abc').onclick=renderEnglish;
   document.getElementById('go-math').onclick=renderShvilim;
   document.getElementById('go-care').onclick=()=>renderCare();
   holdToOpen(document.getElementById('parents'),renderParents);
@@ -924,10 +936,10 @@ function renderParents(){
   <div class="panel"><h2>אותיות קטנות</h2>
     <div class="lchips">${ORDER.map(l=>`<span class="c-${lstat(l)} lg" style="width:40px;height:40px">${l}</span>`).join('')}</div>
     <p class="note">האותיות נפתחות לפי סדר הלימוד הפונטי (s a t p i n…). פתוחות עכשיו: ${unlocked().length} מתוך 26.${weakL.length?` ${K('קשות לה','קשות לו')} כרגע: <b dir="ltr" class="en">`+weakL.join(' ')+'</b>':''}</p></div>
-  <div class="panel"><h2>חשבון – שבילים</h2>
+  <div class="panel"><h2>חשבון ואנגלית – נושאים</h2>
     <p class="note">סימון ✓ = הנושא מופיע אצלה ב"עכשיו בכיתה". שלב עולה אחרי 3 תרגילים ברצף בלי עזרה.</p>
     <div class="gridwrap"><table class="ttab"><tr><th>בכיתה</th><th>נושא</th><th>שלב</th><th>בלי עזרה</th><th>עם עזרה</th></tr>
-    ${TOPICS.map(t=>{const st=S.topics[t.id]||{c:0,h:0,lvl:0};const on=(S.focus||FOCUS_DEFAULT).includes(t.id);
+    ${TOPICS.concat(EN_TOPICS).map(t=>{const st=S.topics[t.id]||{c:0,h:0,lvl:0};const on=(S.focus||FOCUS_DEFAULT).includes(t.id);if(t.book==='EA')return `<tr><td></td><td>${t.title} <small>(English Adventure)</small></td><td>${st.lvl+1}/3</td><td>${st.c}</td><td>${st.h}</td></tr>`;
       return `<tr><td><input type="checkbox" class="fcs" id="fc-${t.id}" data-id="${t.id}" ${on?'checked':''} aria-label="עכשיו בכיתה: ${t.title}"></td><td><label for="fc-${t.id}">${t.title}</label> <small>(${BOOKS[t.book]})</small></td><td>${st.lvl+1}/3</td><td>${st.c}</td><td>${st.h}</td></tr>`}).join('')}</table></div></div>
   <div class="panel"><h2>פנייה וקול</h2>
     <div class="setrow"><span>פונים אל</span>${seg('s-kid',S.kid,['f','בת'],['m','בן'])}</div>
@@ -1332,7 +1344,7 @@ function tstat(id){return S.topics[id]||(S.topics[id]={c:0,h:0,w:0,s:0,lvl:0})}
 function mathItem(sess){
   const T0=TOPIC[sess.arg],st=tstat(T0.id);
   let item;try{item=uniq('item',()=>T0.gen(st.lvl),it=>T0.id+':'+it.steps.map(x=>stripTags(x.q.d)+'='+JSON.stringify(x.a)).join('|'))}catch(e){item=T0.gen(0)}
-  let si=0,used=0,wrong=0,inp={},active=null,doneRecs=[],tapped=new Set(),vis=item.vis||'';
+  let si=0,used=0,wrong=0,inp={},active=null,doneRecs=[],tapped=new Set(),vis=item.vis||'',opos=0,oused=new Set();
   window.__item=item;
   const fields=step=>({num:['v'],frac:['n','d'],mixed:['w','n','d'],divrem:['q','r']})[step.type]||[];
   function boxes(step){const b=k=>`<button class="fb ${active===k?'on':''}" data-k="${k}" aria-label="${({v:'תשובה',n:'מונה',d:'מכנה',w:'שלמים',q:'מנה',r:'שארית'})[k]}">${inp[k]?fmt(inp[k]):'?'}</button>`;
@@ -1341,16 +1353,19 @@ function mathItem(sess){
     if(step.type==='mixed')return `<div class="frin" dir="ltr">${b('w')}<div class="fcol">${b('n')}<hr>${b('d')}</div></div>`;
     if(step.type==='divrem')return `<div class="drin"><label>תוצאה</label>${b('q')}<label>שארית</label>${b('r')}</div>`;
     if(step.type==='choice')return `<div class="copts">${step.opts.map(o=>`<button class="copt" data-v="${o.v}">${o.d}</button>`).join('')}</div>`;
+    if(step.type==='order'){if(!step._sh)step._sh=shuffle(step.a.slice());const sep=step.a[0].length===1?'letters':'words';
+      return `<div class="obuild ${sep}" dir="ltr">${step.a.map((t,i)=>`<span class="oslot ${i<opos?'on':''}">${i<opos?esc(t):''}</span>`).join('')}</div><div class="toks" dir="ltr">${step._sh.map((t,i)=>`<button class="otok ${oused.has(i)?'used':''}" data-i="${i}">${esc(t)}</button>`).join('')}</div>`}
     if(step.type==='tap'&&step.where==='inline')return `<div class="toks" dir="ltr">${step.tokens.map((t,i)=>`<button class="tok" data-i="${i}">${t.t}</button>`).join('')}</div>`;
     return ''}
   function storyHTML(step){if(!item.story)return '';
-    if(step&&step.type==='tap'&&step.where==='story')return `<div class="story tapme">${step.tokens.map((t,i)=>`<button class="tok ${tapped.has(i)?'got':''}" data-i="${i}">${t.t}</button>`).join(' ')}</div>`;
-    return `<div class="story">${item.story.replace(/(\d[\d,]*)/g,'<b>$1</b>')}</div>`}
+    const enS=item.storyLang==='en';
+    if(step&&step.type==='tap'&&step.where==='story')return `<div class="story tapme ${enS?'en':''}" dir="${enS?'ltr':'auto'}">${step.tokens.map((t,i)=>`<button class="tok ${tapped.has(i)?'got':''}" data-i="${i}">${t.t}</button>`).join(' ')}</div>`;
+    return `<div class="story ${enS?'en':''}" dir="${enS?'ltr':'auto'}">${item.story.replace(/(\d[\d,]*)/g,'<b>$1</b>')}</div>`}
   function render(){
     const step=item.steps[si];if(step.vis!==undefined)vis=step.vis;
-    active=fields(step)[0]||null;inp={};wrong=0;tapped=new Set();
+    active=fields(step)[0]||null;inp={};wrong=0;tapped=new Set();opos=0;oused=new Set();
     app.innerHTML=`${topBar(true,sess)}<div class="card mcard">
-      <p class="eyebrow">${item.title||T0.title}</p>
+      <p class="eyebrow" dir="auto">${item.title||T0.title}</p>
       ${storyHTML(step)}
       <div class="vis" id="vis">${vis}</div>
       ${doneRecs.length?`<ul class="dsteps">${doneRecs.map(x=>`<li>✓ ${ltrMath(x)}</li>`).join('')}</ul>`:''}
@@ -1373,6 +1388,9 @@ function mathItem(sess){
     document.querySelectorAll('.copt').forEach(b=>b.onclick=()=>{if(b.disabled||document.getElementById('inp').classList.contains('locked'))return;
       if(b.dataset.v===String(step.a)){b.classList.add('yes');right(step,(step.opts.find(o=>o.v===b.dataset.v)||{}).d)}
       else{b.classList.add('nope');b.disabled=true;miss(step);const box=document.getElementById('inp');box.classList.add('locked');setTimeout(()=>box.classList.remove('locked'),1500)}});
+    document.querySelectorAll('.otok').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,t=step._sh[i];if(oused.has(i)||opos>=step.a.length)return;
+      if(t===step.a[opos]){oused.add(i);b.classList.add('used');const sl=document.querySelectorAll('.oslot')[opos];sl.textContent=t;sl.classList.add('on');opos++;en(t.replace(/\.$/,''));if(opos===step.a.length)right(step,'')}
+      else{b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');miss(step)}});
     document.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,t=step.tokens[i];
       if(t.ok){if(step.where==='inline'){b.classList.add('got');return right(step,t.t)}tapped.add(i);b.classList.add('got');
         if(step.tokens.every((x,j)=>!x.ok||tapped.has(j)))right(step,'')}
@@ -1389,11 +1407,12 @@ function mathItem(sess){
   }
   function answerText(step){const a=step.a;if(step.type==='frac')return {d:frH(a.n,a.d),s:fracW(a.n,a.d)};if(step.type==='mixed')return {d:mixH(a.w,a.n,a.d),s:mixedW(a.w,a.n,a.d)};
     if(step.type==='divrem')return {d:`${a.q} (שארית ${a.r})`,s:`${a.q}, שארית ${a.r}`};if(step.type==='choice'){const o=step.opts.find(o=>o.v===a);return {d:o.d,s:o.s||sp(o.d)}}
-    if(step.type==='tap'){const t=step.tokens.find(t=>t.ok);return {d:t?t.t:'',s:t?sp(t.t):''}}return {d:fmt(a),s:String(a)}}
+    if(step.type==='tap'){const t=step.tokens.find(t=>t.ok);return {d:t?t.t:'',s:t?sp(t.t):''}}
+    if(step.type==='order'){const j=a.join(a[0].length===1?'':' ');return {d:enSpan(j),s:j}}return {d:fmt(a),s:String(a)}}
   function miss(step){used++;S.hints++;wrong++;anim('think',1300);
     const h=document.getElementById('help');h.hidden=false;const hs=step.hints||[];let hint;
     if(wrong<=hs.length)hint=hs[wrong-1];
-    else{const at=answerText(step);hint={d:step.type==='choice'||step.type==='tap'?`התשובה היא: ${at.d}. לחצו עליה ונמשיך.`:`התשובה היא ${at.d}. כתבו אותה ונמשיך.`,s:`התשובה היא ${at.s}.`}}
+    else{const at=answerText(step);hint={d:step.type==='order'?`הנה התשובה: ${at.d}. בנו אותה לפי הסדר.`:step.type==='choice'||step.type==='tap'?`התשובה היא: ${at.d}. לחצו עליה ונמשיך.`:`התשובה היא ${at.d}. כתבו אותה ונמשיך.`,s:`התשובה היא ${at.s}.`}}
     if(!hint)hint={d:'נסו שוב, לאט.',s:'נסו שוב, לאט.'};
     h.innerHTML=`<div class="helpcard"><p>${ltrMath(hint.d)}</p></div>`;if(hint.vis)document.getElementById('vis').innerHTML=hint.vis;
     narrate(hint.parts||[[hint.s||sp(hint.d),'he']],0)}
@@ -1414,7 +1433,7 @@ function mathItem(sess){
       ()=>narrate([[okS,'he'],[p,'he']].concat(item.end&&item.end.s?[[item.end.s,'he']]:[]).concat(lvlUp?[['עלית שלב!','he']]:[]),0));
   }
   render();
-  narrate((item.story?[[sp(item.story),'he']]:[]).concat(item.steps[0].parts||[[item.steps[0].q.s,'he']]));
+  narrate((item.story?[[item.storyLang==='en'?item.story:sp(item.story),item.storyLang||'he']]:[]).concat(item.steps[0].parts||[[item.steps[0].q.s,'he']]));
 }
 function finishTopic(T0,st,clean){
   if(clean){st.c++;st.s++}else{st.h++;st.s=0}
@@ -1721,6 +1740,92 @@ async function sceneSleep(){
   finishScene('sleep',track);
 }
 const SCENES={walk:sceneWalk,feed:sceneFeed,bath:sceneBath,play:scenePlay,sleep:sceneSleep};
+
+/* ======================= ENGLISH: English Adventure, grade 4, Unit 1 – Food & Drinks =======================
+   Same step engine as math. English text is read with the English voice (step.parts / item.storyLang).
+   Stories and items are written for this app in the unit's style; nothing is copied from the book. */
+const enSpan=t=>`<span class="en" dir="ltr">${t}</span>`;
+const DIG=[ // word, emoji, sound, where
+ ['chocolate','🍫','ch','start'],['cheese','🧀','ch','start'],['chicken','🍗','ch','start'],['chips','🍟','ch','start'],['cherry','🍒','ch','start'],['chair','🪑','ch','start'],['children','🧒','ch','start'],
+ ['lunch','🍱','ch','end'],['peach','🍑','ch','end'],['sandwich','🥪','ch','end'],['teacher','👩‍🏫','ch','middle'],['kitchen','🍳','ch','middle'],
+ ['shop','🏪','sh','start'],['shell','🐚','sh','start'],['sheep','🐑','sh','start'],['shoe','👟','sh','start'],['shower','🚿','sh','start'],['ship','🚢','sh','start'],
+ ['fish','🐟','sh','end'],['dish','🍽️','sh','end'],['wash','🧼','sh','end'],['brush','🪥','sh','end'],['milkshake','🥤','sh','middle'],
+ ['three','3️⃣','th','start'],['thumb','👍','th','start'],['think','🤔','th','start'],['thirteen','1️⃣3️⃣','th','start'],['Thursday','📅','th','start'],
+ ['teeth','🦷','th','end'],['bath','🛁','th','end'],['mouth','👄','th','end'],['tooth','🦷','th','end']];
+const NUMW=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
+const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const DAYS_HE=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+const FOODS=[['tomato','🍅'],['cookie','🍪'],['carrot','🥕'],['water','💧'],['juice','🧃'],['milk','🥛'],['bread','🍞'],['apple','🍎'],['cheese','🧀'],['pizza','🍕'],['salad','🥗'],['chicken','🍗'],['chips','🍟'],['sandwich','🥪'],['meat','🥩'],['fruit','🍇'],['soup','🍲'],['cake','🍰'],['fish','🐟'],['egg','🥚']];
+const SOUNDTIP={ch:'ch נשמע כמו "צ׳" – כמו ב-chair 🪑',sh:'sh נשמע כמו "ש" – כמו ב-shh 🤫',th:'th: הלשון יוצאת קצת בין השיניים – כמו ב-three 3️⃣'};
+const SOUNDOPTS=['ch','sh','th'].map(x=>({v:x,d:enSpan(x),s:x}));
+const YESNO=[{v:'y',d:'✓ Yes',s:'yes'},{v:'n',d:'✗ No',s:'no'}];
+function genDigraph(l){
+  const pool=DIG.filter(w=>l===0?w[3]==='start':true);const [w,emo,dg,where]=uniq('word',()=>pick(pool),x=>x[0]);
+  const wrongSp=['ch','sh','th'].filter(x=>x!==dg).map(x=>w.replace(new RegExp(dg,'i'),m=>m[0]===m[0].toUpperCase()?x[0].toUpperCase()+x[1]:x));
+  const steps=[{type:'choice',q:{d:`<span class="emoji">${emo}</span><br>איזה צליל שומעים במילה?`,s:''},parts:[['איזה צליל שומעים במילה?','he'],[w,'en']],a:dg,opts:SOUNDOPTS,
+     hints:[{d:SOUNDTIP[dg],parts:[[w,'en'],[w,'en']]},{d:`המילה: ${enSpan(w)}`,parts:[[w,'en']]}],ok:{d:`נכון! ${enSpan(w)}`,s:'נכון!',parts:[['נכון!','he'],[w,'en']]}},
+    {type:'choice',q:Q('איך כותבים את המילה? בחרו את הכתיב הנכון.'),a:w,opts:shuffle([w,...wrongSp]).map(x=>({v:x,d:enSpan(x),s:x})),hints:[{d:`הצליל הוא ${enSpan(dg)}.`,parts:[[w,'en']]}]}];
+  if(l===2)steps.push({type:'choice',q:Q(`איפה נמצא הצליל ${dg} במילה ${w}?`),a:where,opts:[{v:'start',d:'בהתחלה'},{v:'middle',d:'באמצע'},{v:'end',d:'בסוף'}],hints:[{d:`הקשיבו: ${enSpan(w)}`,parts:[[w,'en']]}]});
+  return {steps,end:{d:`${emo} ${enSpan(w)}`,s:'',parts:[[w,'en']]}}}
+function genNumbers(l){
+  const n=uniq('word',()=>ri(11,20),x=>'n'+x),w=NUMW[n],near=shuffle([n-1,n+1,n+10>20?n-2:n-7].filter(x=>x>=11&&x<=20&&x!==n)).slice(0,2);
+  if(l===0)return {steps:[{type:'choice',q:{d:`<span class="bigL" dir="ltr">${n}</span><br>איך כותבים את המספר באנגלית?`,s:`איך כותבים את המספר ${n} באנגלית?`},a:w,opts:shuffle([n,...near]).map(x=>({v:NUMW[x],d:enSpan(NUMW[x]),s:NUMW[x]})),
+    hints:[{d:`הקשיבו: ${enSpan(w)}`,parts:[[w,'en']]},{d:`המספרים 13–19 נגמרים ב-<b class="en">teen</b>.`,s:'המספרים שלוש עשרה עד תשע עשרה נגמרים ב teen'}]}],end:{d:`${n} = ${enSpan(w)}`,s:'',parts:[[w,'en']]}};
+  if(l===1)return {steps:[{type:'num',q:{d:'הקשיבו למספר וכתבו אותו בספרות.',s:''},parts:[['הקשיבו למספר וכתבו אותו בספרות.','he'],[w,'en']],a:n,hints:[{d:'הקשיבו שוב.',parts:[[w,'en'],[w,'en']]},{d:`המילה: ${enSpan(w)}`,parts:[[w,'en']]}]}],end:{d:`${enSpan(w)} = ${n}`,s:'',parts:[[w,'en']]}};
+  return {steps:[{type:'order',q:{d:`<span class="bigL" dir="ltr">${n}</span><br>בנו את המילה מהאותיות.`,s:`בנו את המילה של המספר ${n} מהאותיות.`},a:w.split(''),hints:[{d:'הקשיבו למילה.',parts:[[w,'en']]},{d:'הקשיבו לאותיות אחת אחת.',parts:[[w.split('').join('. ')+'.','en']]}]}],end:{d:`${n} = ${enSpan(w)}`,s:'',parts:[[w,'en']]}}}
+function genSort(l){
+  const CAT=[{v:'food',d:'🍎 food and drinks'},{v:'days',d:'📅 days of the week'},{v:'num',d:'🔢 numbers'}];
+  const mk=()=>{const c=pick(['food','days','num']);const w=c==='food'?pick(FOODS)[0]:c==='days'?pick(DAYS):NUMW[ri(1,20)];return {c,w}};
+  const items=[];while(items.length<3){const x=uniq('word',mk,y=>y.w);if(!items.some(i=>i.w===x.w))items.push(x)}
+  return {steps:items.map((x,i)=>({type:'choice',q:{d:`<span class="bigword en" dir="ltr">${x.w}</span><br>לאיזו קבוצה המילה שייכת?`,s:''},parts:[['לאיזו קבוצה המילה שייכת?','he']].concat(l===0?[[x.w,'en']]:[]),a:x.c,
+     opts:CAT.map(c=>({v:c.v,d:enSpan(c.d),s:c.d})),hints:[{d:`הקשיבו למילה: ${enSpan(x.w)}`,parts:[[x.w,'en']]},{d:x.c==='food'?`זה משהו שאוכלים או שותים.`:x.c==='days'?'זה יום בשבוע. ימי השבוע נגמרים ב-day.':'זה מספר.'}],rec:`${enSpan(x.w)} ✓`})),end:H('')}}
+function genDays(l){const i=uniq('word',()=>rnd(7),x=>'d'+x);
+  if(l<2){const after=l===0||Math.random()<.5,ans=DAYS[(i+(after?1:6))%7];const opts=shuffle([ans,...shuffle(DAYS.filter(d=>d!==ans&&d!==DAYS[i])).slice(0,2)]);
+    return {steps:[{type:'choice',q:{d:`איזה יום בא ${after?'אחרי':'לפני'} ${enSpan(DAYS[i])}?`,s:''},parts:[[`איזה יום בא ${after?'אחרי':'לפני'}`,'he'],[DAYS[i],'en']],a:ans,opts:opts.map(d=>({v:d,d:enSpan(d),s:d})),
+      hints:[{d:`${enSpan(DAYS[i])} הוא יום ${DAYS_HE[i]}. מה בא ${after?'אחריו':'לפניו'}?`,s:`${DAYS[i]} הוא יום ${DAYS_HE[i]}`},{d:enSpan(DAYS.join(' · ')),parts:[[DAYS.join(', '),'en']]}]}],end:{d:enSpan(ans),s:'',parts:[[ans,'en']]}}}
+  const seq=[0,1,2,3].map(k=>DAYS[(i+k)%7]);
+  return {steps:[{type:'order',q:Q('סדרו את הימים לפי הסדר, מהראשון לאחרון.'),a:seq,hints:[{d:`מתחילים ב-${enSpan(seq[0])}.`,parts:[[seq[0],'en']]},{d:'הקשיבו לסדר.',parts:[[seq.join(', '),'en']]}]}],end:{d:enSpan(seq.join(', ')),s:'',parts:[[seq.join(', '),'en']]}}}
+function genSentence(l){const d=uniq('word',()=>rnd(7),x=>'s'+x),f1=pick(FOODS.filter(f=>!['water','juice','milk'].includes(f[0]))),f2=pick(FOODS.filter(f=>f[0]!==f1[0]&&!['water','juice','milk'].includes(f[0])));
+  const art=w=>['apple','egg'].includes(w)?'an '+w:['cookie','tomato','carrot','sandwich','cake'].includes(w)?'a '+w:w;
+  const words=l===0?['I','eat',art(f1[0])]:l===1?['I','eat',art(f1[0]),'on',DAYS[d]+'.']:['I','eat',art(f1[0]),'and',art(f2[0]),'on',DAYS[d]+'.'];
+  const sent=words.join(' ');
+  return {vis:`<div class="emoji">${f1[1]}${l===2?f2[1]:''}</div>`,steps:[{type:'order',q:{d:`${enSpan(`What do you eat on ${DAYS[d]}?`)}<br>בנו תשובה מהמילים.`,s:''},parts:[['שאלה באנגלית:','he'],[`What do you eat on ${DAYS[d]}?`,'en'],['בנו תשובה מהמילים.','he']],a:words,
+    hints:[{d:'הקשיבו לתשובה.',parts:[[sent,'en']]},{d:`מתחילים ב-${enSpan('I eat')}.`,parts:[['I eat','en']]}]}],end:{d:enSpan(sent),s:'',parts:[[sent,'en']]}}}
+const PEOPLE=[['Maya','she'],['Tom','he'],['Lily','she'],['Ben','he'],['Noa','she'],['Dan','he']],ELDERS=[['Grandma','She'],['Grandpa','He']];
+const MEALF=['chicken','salad','fish','chips','pizza','cheese','soup','a sandwich','an apple','a peach','eggs','meat'],DRINKS=['apple juice','milk','water','tea','a milkshake','orange juice'],SWEETS=['chocolate cake','cookies','cherries','ice cream'];
+const PLACES=[['at a restaurant','in the kitchen'],['in the kitchen','at a restaurant'],['in the park','at school'],['at school','in the park']];
+function genRead(l){
+  const st=uniq('wp1',()=>{const [A,B]=shuffle(PEOPLE).slice(0,2),C=pick(ELDERS),f=shuffle(MEALF).slice(0,5),[d1,d2]=shuffle(DRINKS).slice(0,2),sw=pick(SWEETS),[pl,pl2]=pick(PLACES);return {A,B,C,f,d1,d2,sw,pl,pl2}},x=>x.A[0]+x.B[0]+x.f[0]);
+  const {A,B,C,f,d1,d2,sw,pl,pl2}=st;
+  const lines=[`${A[0]}, ${B[0]}, and ${C[0]} are eating lunch ${pl}.`,'The children are hungry.',`${A[0]} is eating ${f[0]} and ${f[1]}.`,`${B[0]} is eating ${f[2]}${l>0?` and ${f[3]}`:''}.`,`They are both drinking ${d1}.`,`${C[0]} is eating ${f[4]}.`,`${C[1]} is drinking ${d2}.`,`They are sharing ${sw}.`];
+  const text=lines.slice(0,l===0?6:8).join(' ');
+  const facts=[[`${A[0]} is eating ${f[0]}.`,'y',`חפשו בסיפור את ${A[0]}.`],[`${B[0]} is drinking ${d2}.`,'n',`מה ${B[0]} שותה? חפשו את המילה drinking.`],[`They are eating lunch ${pl2}.`,'n','איפה הם אוכלים? הסתכלו במשפט הראשון.'],
+    [`The children are hungry.`,'y','הסתכלו במשפט השני.'],[`${C[0]} is eating ${f[4]}.`,'y',`חפשו בסיפור את ${C[0]}.`],[`${A[0]} is eating ${f[4]}.`,'n',`מה ${A[0]} אוכל${A[1]==='she'?'ת':''}? חפשו בסיפור.`]].concat(l>0?[[`They are sharing ${sw}.`,'y','הסתכלו במשפט האחרון.'],[`${C[0]} is drinking ${d1}.`,'n',`מה ${C[0]} שותה?`]]:[]);
+  const qs=shuffle(facts).slice(0,l===0?2:3);
+  // one tap step: find the words with a sound
+  const toks=text.split(' '),clean=t=>t.replace(/[.,]/g,'').toLowerCase();
+  const dg=['ch','sh','th'].map(g=>[g,toks.filter(t=>clean(t).includes(g)).length]).filter(x=>x[1]>=2).sort((a,b)=>b[1]-a[1])[0];
+  const steps=[];
+  if(dg&&l>0)steps.push({type:'tap',where:'story',q:Q(`מצאו בסיפור את כל המילים שיש בהן ${dg[0]}. (יש ${dg[1]})`),tokens:toks.map(t=>({t,ok:clean(t).includes(dg[0])})),hints:[H(`חפשו את האותיות ${dg[0]} בתוך המילים.`)],ok:H(`מצאתם את כל ${dg[1]} המילים!`)});
+  qs.forEach(([s_,a,h])=>steps.push({type:'choice',q:{d:`נכון או לא נכון?<br>${enSpan(s_)}`,s:''},parts:[['נכון או לא נכון?','he'],[s_,'en']],a,opts:YESNO,hints:[H(h),{d:'הקשיבו שוב לסיפור.',parts:[[text,'en']]}],rec:`${enSpan(s_)} – ${a==='y'?'Yes':'No'}`}));
+  return {story:text,storyLang:'en',steps,end:H('')}}
+const EN_TOPICS=[
+ {id:'en-dig',book:'EA',ch:'Sounds',title:'ch · sh · th',art:enSpan('ch sh'),gen:genDigraph},
+ {id:'en-num',book:'EA',ch:'Numbers',title:'Numbers 11–20',art:enSpan('15'),gen:genNumbers},
+ {id:'en-sort',book:'EA',ch:'Words',title:'Food, days, numbers',art:'🍎📅🔢',gen:genSort},
+ {id:'en-days',book:'EA',ch:'Days',title:'Days of the week',art:enSpan('Mon'),gen:genDays},
+ {id:'en-sent',book:'EA',ch:'Writing',title:'What do you eat?',art:'🍕',gen:genSentence},
+ {id:'en-read',book:'EA',ch:'Reading',title:'Lunch time – reading',art:'📖',gen:genRead}];
+EN_TOPICS.forEach(t=>TOPIC[t.id]=t);
+function renderEnglish(){
+  const intro='בחרו מה לתרגל באנגלית.';
+  app.innerHTML=`${topBar(true)}<h1>אנגלית</h1><p class="msg">${intro}</p>
+   <section class="tsec"><h2>אותיות קטנות ומילים</h2><div class="tps"><button class="tp" id="go-letters"><span class="tp-art en">a b c</span><b>אותיות, צלילים ומילים קצרות</b><span class="lv">${masteredLetters()}/26</span></button></div></section>
+   <section class="tsec now"><h2>English Adventure · Unit 1: Food &amp; Drinks</h2><div class="tps">${EN_TOPICS.map(topicBtn).join('')}</div></section>`;
+  bindTop();narrate(intro);
+  document.getElementById('go-letters').onclick=()=>runSession('abc');
+  app.querySelectorAll('.tp[data-id]').forEach(b=>b.onclick=()=>runSession('math',b.dataset.id));
+}
 
 /* ---------- boot ---------- */
 if(!S.topics)S.topics={};
