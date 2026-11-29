@@ -217,6 +217,79 @@ textarea.code{font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;direction:ltr;
 .setrow>span,.setrow>label{min-width:7.5em;font-weight:500}
 select.vsel{font:inherit;font-size:16px;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);flex:1 1 200px;min-width:0;max-width:100%}
 .btn.sm{min-height:46px;font-size:17px;padding:6px 16px;flex:0 0 auto}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 .15em;font-variant-numeric:tabular-nums}
+.fr b{border-bottom:2px solid currentColor;padding:0 .15em}
+.fr i{font-style:normal;font-weight:700}
+.mix{display:inline-flex;align-items:center;gap:.1em}
+.mcard{gap:12px}
+.eyebrow{font-size:15px;color:var(--muted);letter-spacing:.02em;font-weight:500}
+.story{font-size:21px;line-height:1.7;text-align:start;background:var(--bg);border-radius:18px;padding:12px 16px;width:100%;box-sizing:border-box}
+.story b{color:var(--accent)}
+.story.tapme{display:flex;flex-wrap:wrap;gap:4px 6px}
+.tok{font:inherit;font-size:inherit;border:2px solid transparent;background:transparent;border-radius:10px;padding:2px 4px;cursor:pointer}
+.tok.got{background:var(--warn-soft);border-color:var(--accent);color:var(--accent);font-weight:700}
+.toks{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.toks .tok{font-size:34px;font-weight:700;min-width:48px;border-color:var(--line);background:var(--surface)}
+.vis{display:flex;justify-content:center;width:100%;overflow-x:auto}
+.vis:empty{display:none}
+.vfr{max-width:100%;height:auto}
+.vstack{display:flex;flex-direction:column;gap:8px;align-items:center}
+.dgroups{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.dg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:6px;border:2px dashed var(--line);border-radius:12px;max-width:110px}
+.dg i{width:14px;height:14px;border-radius:50%;background:var(--accent);display:block}
+.dg.rest{border-style:dotted;opacity:.7}
+.dg.hl{border-color:var(--hint);background:var(--hint-soft)}
+table.ptab{border-collapse:collapse;margin:0 auto}
+table.ptab th{font-size:13px;font-weight:500;color:var(--muted);padding:4px 6px;border-bottom:2px solid var(--line)}
+table.ptab td{font-size:30px;font-weight:800;text-align:center;padding:4px 8px;min-width:1.4em;font-variant-numeric:tabular-nums}
+table.ptab .hl{background:var(--hint-soft);color:var(--hint)}
+.nline{max-width:100%;height:auto}
+table.vert{border-collapse:collapse;font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;margin:0 auto}
+table.vert td{width:1.1em;height:1.25em;text-align:center;padding:0 2px}
+table.vert tr.vc td{font-size:18px;color:var(--hint);height:1em}
+table.vert tr.line td{border-bottom:3px solid var(--ink)}
+table.vert td.op{color:var(--muted);border-bottom-color:transparent}
+table.vert tr.line td.op{border-bottom:3px solid var(--ink)}
+table.vert td.cur{background:var(--warn-soft)}
+table.vert td.st{text-decoration:line-through;color:var(--muted)}
+table.vert tr.res td{color:var(--good-solid)}
+pre.ldiv{font:700 28px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;text-align:left}
+.expr{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+.heb{font-size:1.3em}
+.gtab{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.gtab span{display:flex;flex-direction:column;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:4px 8px;font-size:14px;min-width:2.6em}
+.gtab b{font-size:20px}
+.chart{max-width:100%;height:auto}
+.bag{font-size:30px;line-height:1.5;max-width:300px;text-align:center;background:var(--bg);border:3px solid var(--line);border-radius:30px 30px 40px 40px;padding:14px}
+.dsteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;font-size:16px;color:var(--good-solid);width:100%;text-align:start}
+.numin,.frin,.drin{display:flex;align-items:center;justify-content:center;gap:12px}
+.fcol{display:flex;flex-direction:column;align-items:center;gap:4px}
+.fcol hr{width:100%;border:0;border-top:3px solid var(--ink);margin:0}
+.fb{min-width:84px;min-height:60px;font-size:34px;font-weight:800;border-radius:14px;border:3px dashed var(--line);background:var(--soft);cursor:pointer;font-variant-numeric:tabular-nums;padding:0 10px}
+.fb.on{border-style:solid;border-color:var(--accent);background:var(--warn-soft)}
+.drin label{font-size:17px;color:var(--muted)}
+.copts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.copt{min-height:58px;min-width:96px;padding:8px 18px;border-radius:18px;border:3px solid var(--line);background:var(--surface);font-size:22px;font-weight:700;cursor:pointer;box-shadow:0 4px 0 var(--line)}
+.copt.nope{opacity:.3}
+.copt.yes{border-color:var(--good-solid);background:var(--good-soft)}
+#inp.locked .copt{pointer-events:none}
+.okmsg{color:var(--good-solid);font-weight:700}
+.m{unicode-bidi:isolate;white-space:nowrap}
+.endline{font-size:24px;font-weight:700}
+.lvlup{background:var(--sun);color:#3a2a00;border-radius:14px;padding:6px 14px;font-weight:700}
+.tsec{display:flex;flex-direction:column;gap:10px}
+.tsec.now{background:var(--warn-soft);border-radius:24px;padding:14px}
+.tsec h3{margin:6px 0 0;font-size:17px;color:var(--muted);font-weight:500}
+.tps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tp{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;border-radius:20px;border:2px solid var(--line);background:var(--surface);cursor:pointer;box-shadow:0 4px 0 var(--line);text-align:center}
+.tp b{font-size:17px;line-height:1.3}
+.tp-art{font-size:26px;font-weight:800;color:var(--accent);min-height:1.6em;display:flex;align-items:center}
+.lv{display:flex;gap:4px}
+.lv i{width:12px;height:12px;border-radius:50%;background:var(--cell-none)}
+.lv i.on{background:var(--sun)}
+table.ttab{border-collapse:collapse;width:100%;font-size:15px}
+table.ttab th,table.ttab td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:start;font-variant-numeric:tabular-nums}
+table.ttab small{color:var(--muted)}
 @media (prefers-reduced-motion: reduce){*,*::before{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 </style>
 </head><!--pwa-->
@@ -226,7 +299,7 @@ select.vsel{font:inherit;font-size:16px;padding:10px;border-radius:12px;border:2
 <script>
 document.documentElement.lang='he';document.documentElement.dir='rtl';
 const KEY='pet-tutor-v1';
-const fresh=()=>({kid:null,voice:null,pet:null,treats:0,fed:0,secs:{},facts:{},demoed:{},letters:{},words:{},sound:true,hints:0,rounds:0});
+const fresh=()=>({topics:{},focus:null,kid:null,voice:null,pet:null,treats:0,fed:0,secs:{},facts:{},demoed:{},letters:{},words:{},sound:true,hints:0,rounds:0});
 function load(){try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):null}catch(e){return null}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 let S=Object.assign(fresh(),load()||{});
@@ -493,6 +566,7 @@ function renderHome(line){
   <div class="topics">
     <button class="topic" id="go-times"><span class="topic-art" dir="ltr">3×4</span><b>לוח הכפל</b><small>${masteredFacts()} מתוך ${TOTAL_FACTS} תרגילים כבר בכיס</small></button>
     <button class="topic" id="go-abc"><span class="topic-art en">a b c</span><b>אותיות ומילים באנגלית</b><small>${masteredLetters()} מתוך 26 אותיות קטנות</small></button>
+    <button class="topic" id="go-math"><span class="topic-art">${frH(3,4)}</span><b>חשבון – שבילים</b><small>שברים, בעיות מילוליות ועוד ${TOPICS.length} נושאים</small></button>
   </div>
   <footer class="foot"><button class="linkish" id="parents">פינת ההורים · ללחוץ ולהחזיק</button></footer>`;
   bindTop();narrate(greet+' מָה לוֹמְדִים הַיּוֹם? לוּחַ הַכֶּפֶל, אוֹ אַנְגְּלִית?');
@@ -504,17 +578,18 @@ function renderHome(line){
   document.getElementById('trick').onclick=()=>{const t=TRICKS[rnd(open)];anim(t[1],2400);speak(`טריק: ${t[0]}!`+(open<TRICKS.length?` עוד טריקים נפתחים כשלומדים.`:''))};
   document.getElementById('go-times').onclick=renderTimesMenu;
   document.getElementById('go-abc').onclick=()=>runSession('abc');
+  document.getElementById('go-math').onclick=renderShvilim;
   holdToOpen(document.getElementById('parents'),renderParents);
 }
 function holdToOpen(el,fn){let t;const go=e=>{e.preventDefault();el.classList.add('holding');t=setTimeout(()=>{el.classList.remove('holding');fn()},1800)};const stop=()=>{clearTimeout(t);el.classList.remove('holding')};
   el.addEventListener('pointerdown',go);['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,stop));el.addEventListener('contextmenu',e=>e.preventDefault())}
 
 /* ---------- session engine ---------- */
-function runSession(kind,arg){const sess={kind,arg,total:8,done:0,treats:0,breakAt:4,broke:false,last:null,seq:0};startClock();next(sess)}
+function runSession(kind,arg){const short=kind==='math';const sess={kind,arg,total:short?6:8,done:0,treats:0,breakAt:short?3:4,broke:false,last:null,seq:0};startClock();next(sess)}
 function next(sess){
   if(sess.done===sess.breakAt&&!sess.broke){sess.broke=true;return renderBreak(()=>next(sess))}
   if(sess.done>=sess.total)return renderEnd(sess);
-  sess.kind==='times'?timesItem(sess):letterItem(sess);
+  sess.kind==='times'?timesItem(sess):sess.kind==='math'?mathItem(sess):letterItem(sess);
 }
 function earn(sess){S.treats++;sess.treats++;save();treatsBadge()}
 function finishItem(sess,html,speak){
@@ -755,6 +830,11 @@ function renderParents(){
   <div class="panel"><h2>אותיות קטנות</h2>
     <div class="lchips">${ORDER.map(l=>`<span class="c-${lstat(l)} lg" style="width:40px;height:40px">${l}</span>`).join('')}</div>
     <p class="note">האותיות נפתחות לפי סדר הלימוד הפונטי (s a t p i n…). פתוחות עכשיו: ${unlocked().length} מתוך 26.${weakL.length?` ${K('קשות לה','קשות לו')} כרגע: <b dir="ltr" class="en">`+weakL.join(' ')+'</b>':''}</p></div>
+  <div class="panel"><h2>חשבון – שבילים</h2>
+    <p class="note">סימון ✓ = הנושא מופיע אצלה ב"עכשיו בכיתה". שלב עולה אחרי 3 תרגילים ברצף בלי עזרה.</p>
+    <div class="gridwrap"><table class="ttab"><tr><th>בכיתה</th><th>נושא</th><th>שלב</th><th>בלי עזרה</th><th>עם עזרה</th></tr>
+    ${TOPICS.map(t=>{const st=S.topics[t.id]||{c:0,h:0,lvl:0};const on=(S.focus||FOCUS_DEFAULT).includes(t.id);
+      return `<tr><td><input type="checkbox" class="fcs" id="fc-${t.id}" data-id="${t.id}" ${on?'checked':''} aria-label="עכשיו בכיתה: ${t.title}"></td><td><label for="fc-${t.id}">${t.title}</label> <small>(${BOOKS[t.book]})</small></td><td>${st.lvl+1}/3</td><td>${st.c}</td><td>${st.h}</td></tr>`}).join('')}</table></div></div>
   <div class="panel"><h2>פנייה וקול</h2>
     <div class="setrow"><span>פונים אל</span>${seg('s-kid',S.kid,['f','בת'],['m','בן'])}</div>
     <div class="setrow"><span>${esc(pname())} הוא/היא</span>${seg('s-pet',S.pet.g||'m',['m',PETS[S.pet.type].m],['f',PETS[S.pet.type].f])}</div>
@@ -774,6 +854,7 @@ function renderParents(){
   <div class="panel"><p class="note">ההתקדמות נשמרת אוטומטית בדפדפן של המכשיר הזה. כדי להמשיך במכשיר אחר, משתמשים בקוד ההעברה שלמעלה.</p>
     <div class="row"><button class="btn ghost" id="reset">איפוס כל ההתקדמות</button></div></div>`;
   bindTop();
+  document.querySelectorAll('.fcs').forEach(c=>c.onchange=()=>{S.focus=[...document.querySelectorAll('.fcs:checked')].map(x=>x.dataset.id);save()});
   const bindSeg=(id,fn)=>document.querySelectorAll(`#${id} button`).forEach(b=>b.onclick=()=>{document.querySelectorAll(`#${id} button`).forEach(x=>x.setAttribute('aria-pressed',x===b));fn(b.dataset.v);save()});
   bindSeg('s-kid',v=>{S.kid=v});
   bindSeg('s-pet',v=>{S.pet.g=v});
@@ -794,7 +875,474 @@ function renderParents(){
     S=Object.assign(fresh(),o);save();S.pet&&S.kid&&S.voice?renderHome(`חָזַרְתִּי! אֲנִי ${S.pet.name}, וְכָל הַהִתְקַדְּמוּת כָּאן.`):renderStart()};
 }
 
+/* ======================= SHVILIM: math topics =======================
+   Every topic is a generator: gen(level) -> item {story?, vis?, steps:[step...], end}
+   A step is one small question: {type, q:{d,s}, a, hints:[{d,s,vis?}], ok?, vis?, after?}
+   types: num | frac | mixed | divrem | choice | tap
+   A wrong answer never reveals the answer: it shows the next hint (and a picture);
+   only after every hint is used does the step show the answer, and she still types it. */
+const fmt=n=>Number(n).toLocaleString('en-US');
+const ri=(a,b)=>a+rnd(b-a+1);
+const digitsOf=n=>String(n).split('').reverse().map(Number); // index 0 = units
+const stripTags=t=>String(t).replace(/<[^>]+>/g,' ');
+// spoken form of math text: symbols to words, no thousands separators
+const sp=t=>stripTags(t).replace(/(\d),(?=\d{3})/g,'$1').replace(/\+/g,' ועוד ').replace(/−/g,' פחות ').replace(/×/g,' כפול ').replace(/ : /g,' חלקי ').replace(/=/g,' שווה ').replace(/\?/g,'?').replace(/\s+/g,' ').trim();
+const Q=(d,s)=>({d,s:s===undefined?sp(d):s});
+// keep exercises left-to-right inside Hebrew sentences (otherwise "150 − 68" shows as "68 − 150")
+const MTOK='(?:\\d[\\d,]*|<span class="fr" dir="ltr">.*?</span>|<span class="mix" dir="ltr">.*?</span></span>)';
+const MRE=new RegExp(`${MTOK}(?:\\s*(?:[+−×=]| : )\\s*(?:${MTOK}|\\?))+`,'g');
+const ltrMath=h=>String(h||'').replace(MRE,m=>`<span class="m" dir="ltr">${m}</span>`);
+const H=(d,vis,s)=>({d,s:s===undefined?sp(d):s,vis});
+Object.assign(FULL,{'חֲמִשָּׁה':'חמישה','שִׁשָּׁה':'שישה','חֲמִשִּׁים':'חמישים','שִׁשִּׁים':'שישים'});
+const fullPlain=t=>t.split(' ').map(w=>FULL[w]||plain(w)).join(' ');
+const DEN={2:['חצי','חצאים',1],3:['שליש','שלישים',1],4:['רבע','רבעים',1],5:['חמישית','חמישיות',0],6:['שישית','שישיות',0],7:['שביעית','שביעיות',0],8:['שמינית','שמיניות',0],9:['תשיעית','תשיעיות',0],10:['עשירית','עשיריות',0]};
+const plur=d=>DEN[d]?DEN[d][1]:`חלקים מתוך ${d}`;
+function fracW(n,d){const e=DEN[d];if(!e)return `${n} חלקי ${d}`;if(n===1)return e[0];return fullPlain(numHe(n,{m:!!e[2],noun:true}))+' '+e[1]}
+const mixedW=(w,n,d)=>`${w} ו${fracW(n,d)}`;
+const frH=(n,d)=>`<span class="fr" dir="ltr"><b>${n}</b><i>${d}</i></span>`;
+const mixH=(w,n,d)=>`<span class="mix" dir="ltr">${w}${frH(n,d)}</span>`;
+const COLN=['היחידות','העשרות','המאות','האלפים','עשרות האלפים','מאות האלפים','המיליונים'];
+const PLACE=['יחידות','עשרות','מאות','אלפים','עשרות אלפים','מאות אלפים'];
+
+/* ---------- pictures ---------- */
+function barSVG(n,d,w=260,h=44){const cw=w/d;let s=`<svg class="vfr" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${n} מתוך ${d}">`;
+  for(let i=0;i<d;i++)s+=`<rect x="${i*cw+1.5}" y="1.5" width="${cw-3}" height="${h-3}" rx="6" fill="${i<n?'var(--accent)':'var(--soft)'}" stroke="var(--line)" stroke-width="2"/>`;return s+'</svg>'}
+function pieSVG(n,d,r=52){let s=`<svg class="vfr" viewBox="-56 -56 112 112" width="124" height="124" role="img" aria-label="${n} מתוך ${d}">`;
+  for(let i=0;i<d;i++){const a0=i/d*2*Math.PI-Math.PI/2,a1=(i+1)/d*2*Math.PI-Math.PI/2;
+    s+=`<path d="M0 0 L${(r*Math.cos(a0)).toFixed(2)} ${(r*Math.sin(a0)).toFixed(2)} A${r} ${r} 0 ${a1-a0>Math.PI?1:0} 1 ${(r*Math.cos(a1)).toFixed(2)} ${(r*Math.sin(a1)).toFixed(2)} Z" fill="${i<n?'var(--accent)':'var(--soft)'}" stroke="var(--line)" stroke-width="2"/>`}
+  return s+'</svg>'}
+const bars=list=>`<div class="vstack">${list.join('')}</div>`;
+function dotGroups(total,size,hl=-1){let h='<div class="dgroups" dir="ltr">';for(let g=0;g*size<total;g++){const k=Math.min(size,total-g*size);
+  h+=`<span class="dg ${k<size?'rest':''} ${g<hl?'hl':''}">${'<i></i>'.repeat(k)}</span>`}return h+'</div>'}
+function placeTable(N,hlCol=-1,cols=6){const ds=N==null?[]:digitsOf(N);let h='<div class="gridwrap"><table class="ptab" dir="ltr"><tr>';
+  for(let i=cols-1;i>=0;i--)h+=`<th class="${i===hlCol?'hl':''}">${PLACE[i]}</th>`;h+='</tr><tr>';
+  for(let i=cols-1;i>=0;i--)h+=`<td class="${i===hlCol?'hl':''}">${i<ds.length?ds[i]:''}</td>`;return h+'</tr></table></div>'}
+function numLine(lo,hi,x){const W=300,px=v=>20+(v-lo)/(hi-lo)*(W-40),mid=(lo+hi)/2;
+  return `<svg class="nline" viewBox="0 0 ${W} 78" width="${W}" height="78" role="img" aria-label="ישר מספרים">
+  <line x1="20" y1="40" x2="${W-20}" y2="40" stroke="var(--ink)" stroke-width="3"/>
+  ${[lo,mid,hi].map(v=>`<line x1="${px(v)}" y1="30" x2="${px(v)}" y2="50" stroke="var(--ink)" stroke-width="3"/><text x="${px(v)}" y="70" text-anchor="middle" fill="var(--${v===mid?'muted':'ink'})" font-size="14">${fmt(v)}</text>`).join('')}
+  <circle cx="${px(x)}" cy="40" r="8" fill="var(--accent)"/><text x="${px(x)}" y="20" text-anchor="middle" fill="var(--accent)" font-size="15" font-weight="700">${fmt(x)}</text></svg>`}
+
+/* ---------- vertical arithmetic (במאונך) ---------- */
+function vertHTML(st){
+  const cols=[...Array(st.W).keys()].reverse();
+  const c=(v,i,cls='')=>`<td class="${cls}${i===st.cur?' cur':''}">${v??''}</td>`;
+  let h=`<table class="vert" dir="ltr"><tr class="vc"><td></td>${cols.map(i=>c(st.above[i],i)).join('')}</tr>`;
+  h+=`<tr><td></td>${cols.map(i=>c(st.top[i],i,st.struck.has(i)?'st':'')).join('')}</tr>`;
+  h+=`<tr class="line"><td class="op">${st.op}</td>${cols.map(i=>c(st.bot[i],i)).join('')}</tr>`;
+  (st.rows||[]).forEach((r,ri_)=>{h+=`<tr${ri_===st.rows.length-1?' class="line"':''}><td class="op">${ri_===st.rows.length-1&&st.rows.length>1?'+':''}</td>${cols.map(i=>c(r[i],i)).join('')}</tr>`});
+  h+=`<tr class="res"><td></td>${cols.map(i=>c(st.res[i]!=null?st.res[i]:(i===st.cur&&!st.rowsActive?'?':''),i)).join('')}</tr></table>`;
+  return h}
+function genVAdd(l){
+  const nd=[3,4,5][l];let A,B,top,bot;
+  do{A=ri(10**(nd-1),10**nd-1);B=ri(10**(nd-2),10**nd-1);top=digitsOf(A);bot=digitsOf(B)}while(!top.some((d,i)=>d+(bot[i]||0)>=10));
+  const W=Math.max(top.length,bot.length)+1;
+  const st={W,top,bot,op:'+',res:Array(W).fill(null),above:Array(W).fill(''),struck:new Set(),cur:0};
+  const steps=[];let carry=0;
+  for(let i=0;i<W-1;i++){st.cur=i;const a=top[i]||0,b=bot[i]||0,s=a+b+carry,vis=vertHTML(st);
+    const q=carry?`עמודת ${COLN[i]} – כמה זה ${a} + ${b} + ${carry} (ה-1 שהעברנו)?`:`עמודת ${COLN[i]} – כמה זה ${a} + ${b}?`;
+    const hint=carry?`מחברים ${a} + ${b} = ${a+b}, ואז עוד ${carry}.`:`מחברים רק את שתי הספרות שבעמודה המסומנת: ${a} ועוד ${b}.`;
+    st.res[i]=s%10;if(s>=10)st.above[i+1]='1';carry=s>=10?1:0;
+    const ok=s>=10?`כותבים ${s%10} ומעבירים 1 לעמודה הבאה.`:`כותבים ${s}.`;
+    st.cur=i+1;steps.push({type:'num',q:Q(q),a:s,vis,hints:[H(hint)],ok:H(ok),rec:`${COLN[i]}: ${s}`})}
+  if(carry)st.res[W-1]=1;st.cur=-1;steps[steps.length-1].after=vertHTML(st);
+  return {steps,end:H(`${fmt(A)} + ${fmt(B)} = ${fmt(A+B)}`)}}
+function genVSub(l){
+  const nd=[3,4,5][l];let A,B,top,bot;
+  const rndTop=()=>{let s='';for(let i=0;i<nd;i++)s+=ri(1,9);return +s};
+  do{A=rndTop();B=ri(10**(nd-2),A-1);top=digitsOf(A);bot=digitsOf(B)}while(!top.some((d,i)=>d<(bot[i]||0)));
+  const W=top.length,cur=top.slice();
+  const st={W,top:top.slice(),bot,op:'−',res:Array(W).fill(null),above:Array(W).fill(''),struck:new Set(),cur:0};
+  const steps=[];
+  for(let i=0;i<W;i++){st.cur=i;let a=cur[i];const b=bot[i]||0;
+    if(i===W-1&&a===b&&b===0){st.res[i]=null;continue}
+    const can=a>=b;
+    steps.push({type:'choice',q:Q(`עמודת ${COLN[i]} – אפשר להוריד ${b} מ-${a}?`),a:can?'y':'n',opts:[{v:'y',d:'כן'},{v:'n',d:'לא, צריך לפרוט'}],vis:vertHTML(st),
+      hints:[H(can?`${a} גדול מ-${b} או שווה לו, אז אפשר להוריד.`:`${a} קטן מ-${b}. אי אפשר להוריד ${b} מ-${a}, ולכן פורטים.`)],
+      ok:H(can?'נכון, אפשר.':`נכון! פורטים: לוקחים 1 מעמודת ${COLN[i+1]}, ו-${a} הופך ל-${a+10}.`)});
+    if(!can){cur[i+1]-=1;st.struck.add(i+1);st.above[i+1]=String(cur[i+1]);st.struck.add(i);a+=10;cur[i]=a;st.above[i]=String(a)}
+    const vis=vertHTML(st);steps[steps.length-1].after=vis;
+    st.res[i]=a-b;st.cur=i+1;
+    steps.push({type:'num',q:Q(`עמודת ${COLN[i]} – כמה זה ${a} − ${b}?`),a:a-b,vis,hints:[H(`מורידים ${b} מ-${a}. אפשר לספור מ-${b} עד ${a}.`)],ok:H(`כותבים ${a-b}.`),rec:`${COLN[i]}: ${a-b}`})}
+  // drop leading zeros of the result
+  for(let i=W-1;i>0&&st.res[i]===0;i--)st.res[i]=null;
+  st.cur=-1;steps[steps.length-1].after=vertHTML(st);
+  return {steps,end:H(`${fmt(A)} − ${fmt(B)} = ${fmt(A-B)}`)}}
+function genVMul(l){
+  if(l<2){const nd=[2,3][l],A=ri(10**(nd-1)+1,10**nd-1),m=ri(3,9),top=digitsOf(A),W=nd+1;
+    const st={W,top,bot:[m],op:'×',res:Array(W).fill(null),above:Array(W).fill(''),struck:new Set(),cur:0};const steps=[];let carry=0;
+    for(let i=0;i<nd;i++){st.cur=i;const a=top[i],p=a*m+carry,vis=vertHTML(st);
+      const q=carry?`כמה זה ${a} × ${m}, ועוד ${carry} שהעברנו?`:`כמה זה ${a} × ${m}?`;
+      const hints=[H(`${a} × ${m} – אפשר להיעזר בלוח הכפל של ${m}.`),H(carry?`${a} × ${m} = ${a*m}. ועכשיו מוסיפים ${carry}.`:`${a} × ${m}: ספרו בקפיצות של ${m}, ${a} פעמים.`)];
+      const last=i===nd-1;st.res[i]=p%10;if(last&&p>=10)st.res[i+1]=Math.floor(p/10);else if(p>=10)st.above[i+1]=String(Math.floor(p/10));
+      carry=Math.floor(p/10);st.cur=i+1;
+      steps.push({type:'num',q:Q(`עמודת ${COLN[i]} – ${q}`),a:p,vis,hints,ok:H(last?`כותבים ${p}.`:p>=10?`כותבים ${p%10} ומעבירים ${Math.floor(p/10)} לעמודה הבאה.`:`כותבים ${p}.`),rec:`${COLN[i]}: ${p}`})}
+    st.cur=-1;steps[steps.length-1].after=vertHTML(st);return {steps,end:H(`${A} × ${m} = ${fmt(A*m)}`)}}
+  // two-digit by two-digit: two rows, then add
+  const A=ri(12,49),B=ri(12,39),top=digitsOf(A),bd=digitsOf(B),W=4;
+  const st={W,top,bot:bd,op:'×',res:Array(W).fill(null),above:Array(W).fill(''),struck:new Set(),cur:0,rows:[[],[]],rowsActive:true};
+  const steps=[];
+  [0,1].forEach(r=>{const m=bd[r];let carry=0;st.above=Array(W).fill('');
+    if(r===1)st.rows[1][0]=0;
+    for(let i=0;i<2;i++){const col=i+r;st.cur=col;const a=top[i],p=a*m+carry,vis=vertHTML(st);
+      const q=carry?`כמה זה ${a} × ${m}, ועוד ${carry} שהעברנו?`:`כמה זה ${a} × ${m}?`;
+      st.rows[r][col]=p%10;if(i===1&&p>=10)st.rows[r][col+1]=Math.floor(p/10);else if(p>=10)st.above[col+1]=String(Math.floor(p/10));carry=Math.floor(p/10);
+      steps.push({type:'num',q:Q((r===0?`שורה ראשונה, כופלים ב-${m} – `:`שורה שנייה, כופלים ב-${m} עשרות (כתבנו 0 ביחידות) – `)+q),a:p,vis,
+        hints:[H(`${a} × ${m} – אפשר להיעזר בלוח הכפל.`),H(carry?`${a} × ${m} = ${a*m}, ועוד ${carry}.`:`${a} × ${m} = ?`)],ok:H(`כותבים ${p>=10&&i===0?p%10+' ומעבירים '+Math.floor(p/10):p}.`)})}});
+  const r1=A*bd[0],r2=A*bd[1]*10;st.cur=-1;const vis=vertHTML(st);
+  steps.push({type:'num',q:Q(`עכשיו מחברים את שתי השורות: כמה זה ${r1} + ${r2}?`),a:r1+r2,vis,hints:[H(`מחברים ${r1} ועוד ${r2}, עמודה אחרי עמודה.`)]});
+  digitsOf(A*B).forEach((d,i)=>st.res[i]=d);st.rowsActive=false;steps[steps.length-1].after=vertHTML(st);
+  return {steps,end:H(`${A} × ${B} = ${fmt(A*B)}`)}}
+function genLDiv(l){
+  const v=ri(2,9);let D;
+  if(l===0){D=v*ri(Math.ceil(100/v),Math.floor(999/v))}else if(l===1){D=ri(100,999)}else{D=ri(1000,9999)}
+  const ds=String(D).split('').map(Number),L=ds.length,pre=String(v).length+3;
+  const lines=[];let qstr='';let idx=0,cur=ds[0];
+  if(cur<v&&L>1){idx=1;cur=cur*10+ds[1]}
+  const pad=(s,endCol)=>' '.repeat(Math.max(0,pre+endCol+1-String(s).length))+s;
+  const idx0=idx;
+  const draw=()=>`<pre class="ldiv" dir="ltr">${[' '.repeat(pre+idx0)+qstr,' '.repeat(pre-1)+'┌'+'─'.repeat(L+1),` ${v} │${D}`,...lines].join('\n')}</pre>`;
+  const steps=[];
+  while(true){
+    const qd=Math.floor(cur/v),prod=qd*v,r=cur-prod;
+    steps.push({type:'num',q:Q(`כמה פעמים ${v} נכנס ב-${cur}?`),a:qd,vis:draw(),
+      hints:[H(`מחפשים בלוח הכפל של ${v} את המספר הכי גדול שלא עובר את ${cur}.`),H(`${[...Array(10).keys()].slice(1).map(k=>`${v}×${k}=${v*k}`).filter((x,k)=>v*(k+1)<=cur+v).join(', ')}`)],ok:H(`כותבים ${qd} למעלה.`)});
+    qstr+=String(qd);
+    steps.push({type:'num',q:Q(`כמה זה ${qd} × ${v}?`),a:prod,vis:draw(),hints:[H(`${qd} פעמים ${v}.`)],ok:H(`כותבים ${prod} מתחת ל-${cur}.`)});
+    lines.push(pad(prod,idx));lines.push(pad('─'.repeat(String(cur).length),idx));
+    steps.push({type:'num',q:Q(`כמה זה ${cur} − ${prod}?`),a:r,vis:draw(),hints:[H(`מורידים ${prod} מ-${cur}.`)]});
+    if(idx<L-1){idx++;const nc=r*10+ds[idx];lines.push(pad(nc,idx));steps[steps.length-1].ok=H(`נשארו ${r}. מורידים את הספרה הבאה, ${ds[idx]}, ומקבלים ${nc}.`);cur=nc}
+    else{lines.push(pad(r,idx));steps[steps.length-1].ok=H(r?`נשארו ${r}. זו השארית.`:'נשארו 0. סיימנו!');break}
+  }
+  return {steps,end:H(`${fmt(D)} : ${v} = ${fmt(Math.floor(D/v))}${D%v?` (שארית ${D%v})`:''}`)}}
+
+/* ---------- word problems ---------- */
+const NAMES_F=['נועה','מאיה','שירה','תמר','יעל','אורי'],NAMES_M=['יואב','איתי','עומר','דניאל','אלון','רון'];
+function wpOne(){
+  const nf=pick(NAMES_F),nm=pick(NAMES_M),pn=pname(),pe=PG('הוא','היא'),eats=PG('אוכל','אוכלת');
+  const T=[
+   ()=>{const a=ri(12,60),b=ri(5,40);return {t:`בגינת הכלבים שיחקו ${a} כלבים. אחר כך הגיעו עוד ${b} כלבים.`,q:'כמה כלבים שיחקו בגינה בסך הכול?',op:'+',x:a,y:b,why:'מצרפים שתי קבוצות יחד – זה חיבור.'}},
+   ()=>{const a=ri(30,90),b=ri(8,a-5);return {t:`ל${nf} היו ${a} מדבקות של זמרות. היא נתנה ${b} מדבקות לחברה.`,q:`כמה מדבקות נשארו ל${nf}?`,op:'−',x:a,y:b,why:'נתנו חלק ממה שהיה, ובודקים כמה נשאר – זה חיסור.'}},
+   ()=>{const a=ri(20,60),b=a+ri(5,30);return {t:`${nm} קפץ בחבל ${a} קפיצות, ו${nf} קפצה ${b} קפיצות.`,q:`בכמה קפיצות קפצה ${nf} יותר מ${nm}?`,op:'−',x:b,y:a,why:'"בכמה יותר" – משווים, ומחסרים את הקטן מהגדול.'}},
+   ()=>{const a=ri(3,9),b=ri(4,9);return {t:`בחוג התעמלות יש ${a} קבוצות. בכל קבוצה יש ${b} ילדים.`,q:'כמה ילדים יש בחוג?',op:'×',x:a,y:b,why:'יש כמה קבוצות שוות, ובכל אחת אותו מספר – זה כפל.'}},
+   ()=>{const a=ri(3,8),b=ri(3,9);return {t:`המאמנת חילקה ${a*b} כדורים שווה בשווה ל-${a} קבוצות.`,q:'כמה כדורים קיבלה כל קבוצה?',op:':',x:a*b,y:a,why:'מחלקים שווה בשווה – זה חילוק.'}},
+   ()=>{const a=ri(3,8),b=ri(2,6);return {t:`ל${pn} יש ${a*b} חטיפים. בכל יום ${pe} ${eats} ${b} חטיפים.`,q:'לכמה ימים יספיקו החטיפים?',op:':',x:a*b,y:b,why:`בודקים כמה פעמים ${b} נכנס ב-${a*b} – זה חילוק.`}},
+   ()=>{const a=ri(3,8),b=ri(4,9);return {t:`בשיר יש ${a} בתים. בכל בית יש ${b} שורות.`,q:'כמה שורות יש בשיר?',op:'×',x:a,y:b,why:`${a} בתים, ובכל אחד ${b} שורות – קבוצות שוות, זה כפל.`}},
+   ()=>{const a=ri(40,100),b=ri(10,a-10);return {t:`באלבום יש מקום ל-${a} תמונות. כבר הדביקו בו ${b} תמונות.`,q:'כמה תמונות עוד אפשר להדביק?',op:'−',x:a,y:b,why:'מהמקום הכולל מורידים את מה שכבר תפוס – זה חיסור.'}},
+   ()=>{const a=ri(15,45),b=ri(15,45);return {t:`בהופעת ריקוד השתתפו ${a} רקדניות ו-${b} רקדנים.`,q:'כמה רקדנים ורקדניות השתתפו בהופעה?',op:'+',x:a,y:b,why:'מצרפים את שתי הקבוצות – זה חיבור.'}},
+   ()=>{const b=ri(3,6),a=ri(4,8);return {t:`בכיתה יש ${a*b} ילדים. המורה מחלקת אותם לקבוצות של ${b} ילדים.`,q:'כמה קבוצות יהיו?',op:':',x:a*b,y:b,why:`בודקים כמה קבוצות של ${b} יש ב-${a*b} – זה חילוק.`}}];
+  return pick(T)()}
+const calc=(x,op,y)=>op==='+'?x+y:op==='−'?x-y:op==='×'?x*y:x/y;
+const OPS=[{v:'+',d:'+ חיבור'},{v:'−',d:'− חיסור'},{v:'×',d:'× כפל'},{v:':',d:': חילוק'}];
+function storyTap(text){return {type:'tap',q:Q('מה סיפרו לנו? לחצו על כל המספרים בסיפור.'),where:'story',tokens:text.split(' ').map(w=>({t:w,ok:/\d/.test(w)})),hints:[H('מספרים כתובים בספרות, כמו 1, 2, 3. חפשו אותם בסיפור.')],ok:H('יופי, מצאנו את כל המספרים.')}}
+function genWP1(){const p=wpOne(),ans=calc(p.x,p.op,p.y);
+  return {story:`${p.t} ${p.q}`,steps:[storyTap(`${p.t} ${p.q}`),
+    {type:'choice',q:Q(`מה שואלים? ${p.q} איזו פעולה תעזור לנו לענות?`),a:p.op,opts:OPS,hints:[H(p.why)],ok:H(p.why)},
+    {type:'num',q:Q(`כמה זה ${fmt(p.x)} ${p.op} ${fmt(p.y)}?`),a:ans,hints:[H(p.op==='×'||p.op===':'?'אפשר להיעזר בלוח הכפל.':'אפשר לחשב קודם את העשרות, ואחר כך את היחידות.')]}],
+    end:H(`${fmt(p.x)} ${p.op} ${fmt(p.y)} = ${fmt(ans)}`)}}
+function genWP2(){
+  const nf=pick(NAMES_F),nm=pick(NAMES_M),pn=pname();
+  const T=[
+   ()=>{const a=ri(3,7),b=ri(4,9),c=ri(5,20);return {t:`בחנות יש ${a} קופסאות, ובכל קופסה ${b} עצמות לכלבים. על המדף יש עוד ${c} עצמות.`,q:'כמה עצמות יש בחנות בסך הכול?',s1:'כמה עצמות יש בקופסאות?',o1:['×',a,b],o2:['+',null,c],why1:'קבוצות שוות – כפל.',why2:'מצרפים את העצמות שעל המדף – חיבור.'}},
+   ()=>{const a=ri(2,5),p=ri(15,40),bill=Math.ceil(a*p/50)*50+50;return {t:`${nf} קנתה ${a} כרטיסים להופעה, כל כרטיס ב-${p} שקלים. היא שילמה ${bill} שקלים.`,q:'כמה עודף קיבלה?',s1:'כמה עלו כל הכרטיסים?',o1:['×',a,p],o2:['−',bill,null],why1:`${a} כרטיסים באותו מחיר – כפל.`,why2:'מהכסף ששילמה מורידים את המחיר – חיסור.'}},
+   ()=>{const c=ri(3,6),k=ri(4,9),b=ri(3,12);return {t:`במחסן היו ${c*k+b} כדורים. ${b} כדורים נקרעו, ואת השאר חילקו שווה בשווה ל-${c} קבוצות.`,q:'כמה כדורים קיבלה כל קבוצה?',s1:'כמה כדורים נשארו שלמים?',o1:['−',c*k+b,b],o2:[':',null,c],why1:'מורידים את הכדורים שנקרעו – חיסור.',why2:'מחלקים שווה בשווה – חילוק.'}},
+   ()=>{const a=ri(15,40),b=ri(15,40),g=a+b+ri(10,30);return {t:`ביום ראשון טייל ${pn} ${a} דקות, וביום שני ${b} דקות. המטרה לשבוע היא ${g} דקות.`,q:'כמה דקות עוד חסרות כדי להגיע למטרה?',s1:'כמה דקות טייל בסך הכול עד עכשיו?',o1:['+',a,b],o2:['−',g,null],why1:'מצרפים את שני הימים – חיבור.',why2:'מהמטרה מורידים את מה שכבר עשינו – חיסור.'}},
+   ()=>{const a=ri(3,6),b=ri(10,20),c=ri(10,a*b-5);return {t:`במשך ${a} ימים התאמנה ${nf} ${b} דקות בכל יום. ${nm} התאמן ${c} דקות בסך הכול.`,q:`בכמה דקות התאמנה ${nf} יותר מ${nm}?`,s1:`כמה דקות התאמנה ${nf} בסך הכול?`,o1:['×',a,b],o2:['−',null,c],why1:'כל יום אותו מספר דקות – כפל.',why2:'"בכמה יותר" – חיסור.'}},
+   ()=>{const a=ri(5,15),b=ri(5,15),c=ri(2,4);return {t:`במסיבה היו ${a} בנות ו-${b} בנים. כל ילד וילדה קיבלו ${c} בלונים.`,q:'כמה בלונים חילקו במסיבה?',s1:'כמה ילדים היו במסיבה?',o1:['+',a,b],o2:['×',null,c],why1:'מצרפים בנות ובנים – חיבור.',why2:'כל ילד קיבל אותו מספר בלונים – כפל.'}}];
+  const p=pick(T)();const r1=calc(p.o1[1],p.o1[0],p.o1[2]);
+  const x2=p.o2[1]==null?r1:p.o2[1],y2=p.o2[2]==null?r1:p.o2[2],ans=calc(x2,p.o2[0],y2);
+  return {story:`${p.t} ${p.q}`,steps:[storyTap(`${p.t} ${p.q}`),
+    {type:'choice',q:Q(`זו בעיה של שני שלבים. קודם נברר: ${p.s1} איזו פעולה?`),a:p.o1[0],opts:OPS,hints:[H(p.why1)],ok:H(p.why1)},
+    {type:'num',q:Q(`כמה זה ${fmt(p.o1[1])} ${p.o1[0]} ${fmt(p.o1[2])}?`),a:r1,hints:[H('חשבו בעל פה, או בעזרת לוח הכפל.')],rec:`${p.s1} ${fmt(r1)}`},
+    {type:'choice',q:Q(`עכשיו לשאלה עצמה: ${p.q} איזו פעולה?`),a:p.o2[0],opts:OPS,hints:[H(p.why2)],ok:H(p.why2)},
+    {type:'num',q:Q(`כמה זה ${fmt(x2)} ${p.o2[0]} ${fmt(y2)}?`),a:ans,hints:[H('חשבו צעד אחרי צעד.')]}],
+    end:H(`תשובה: ${fmt(ans)}`)}}
+
+/* ---------- order of operations: tap the operation that comes first ---------- */
+function exprTokens(l){
+  const a=ri(2,9),b=ri(2,9),c=ri(2,9),d=ri(2,9);
+  const E=[[[a,'+',b,'×',c],[a,'×',b,'−',ri(1,a*b)],[ri(b+1,b+20),'−',b*c,':',c]],
+           [['(',a,'+',b,')','×',c],[a,'×','(',b+c,'−',c,')'],[a,'+',b,'×',c,'−',d]],
+           [[a,'×',b,'+',c,'×',d],['(',a*c,'+',b*c,')',':',c],[a*b,':',b,'+',c,'×',d]]];
+  return pick(E[l])}
+function nextOp(tk){ // index of the operation done first
+  const open=tk.lastIndexOf('(');if(open>=0){const close=tk.indexOf(')',open);const inner=tk.slice(open+1,close);const j=inner.findIndex(x=>x==='×'||x===':');
+    return open+1+(j>=0?j:inner.findIndex(x=>x==='+'||x==='−'))}
+  const m=tk.findIndex(x=>x==='×'||x===':');return m>=0?m:tk.findIndex(x=>x==='+'||x==='−')}
+function genOrder(l){
+  let tk=exprTokens(l);const steps=[];const start=tk.join(' ');
+  while(tk.length>1){
+    const i=nextOp(tk),x=tk[i-1],op=tk[i],y=tk[i+1],r=calc(x,op,y),nOps=tk.filter(t=>['+','−','×',':'].includes(t)).length;
+    const show=`<div class="expr" dir="ltr">${tk.join(' ')}</div>`;
+    if(nOps>1)steps.push({type:'tap',where:'inline',q:Q('איזו פעולה עושים קודם? לחצו עליה.'),vis:show,tokens:tk.map((t,j)=>({t:String(t),ok:j===i})),
+      hints:[H(tk.includes('(')?'קודם מה שבתוך הסוגריים.':'כפל וחילוק קודמים לחיבור ולחיסור.'),H('לחצו על הסימן המסומן.')],ok:H(`נכון! קודם ${x} ${op} ${y}.`)});
+    steps.push({type:'num',q:Q(`כמה זה ${x} ${op} ${y}?`),a:r,vis:show,hints:[H(op==='×'||op===':'?'אפשר להיעזר בלוח הכפל.':'חשבו בעל פה.')]});
+    tk=[...tk.slice(0,i-1),r,...tk.slice(i+2)];
+    for(let j=1;j<tk.length-1;j++)if(tk[j-1]==='('&&tk[j+1]===')'){tk.splice(j+1,1);tk.splice(j-1,1)}
+  }
+  return {steps,end:H(`${start} = ${tk[0]}`)}}
+
+/* ---------- the topics ---------- */
+const GIM={א:1,ב:2,ג:3,ד:4,ה:5,ו:6,ז:7,ח:8,ט:9,י:10,כ:20,ך:20,ל:30,מ:40,ם:40,נ:50,ן:50,ס:60,ע:70,פ:80,ף:80,צ:90,ץ:90,ק:100,ר:200,ש:300,ת:400};
+const GNAME={א:'אלף',ב:'בית',ג:'גימל',ד:'דלת',ה:'הא',ו:'וו',ז:'זין',ח:'חית',ט:'טית',י:'יוד',כ:'כף',ל:'למד',מ:'מם',נ:'נון',ס:'סמך',ע:'עין',פ:'פא',צ:'צדי',ק:'קוף',ר:'ריש',ש:'שין',ת:'תו',ך:'כף סופית',ם:'מם סופית',ן:'נון סופית',ף:'פא סופית',ץ:'צדי סופית'};
+const gimTable=()=>`<div class="gtab">${'אבגדהוזחטיכלמנסעפצקרשת'.split('').map(c=>`<span><b>${c}</b>${GIM[c]}</span>`).join('')}</div>`;
+const TOPICS=[
+ {id:'f-id',book:10,ch:'שברים – חלק א',title:'איזה שבר צבוע?',art:frH(1,3),gen(l){const d=pick([[3,6],[2,4,8,3,6],[5,10,3,6,4,8]][l]),n=ri(1,d-1),vis=Math.random()<.5?pieSVG(n,d):barSVG(n,d);
+   return {vis,steps:[{type:'num',q:Q('לכמה חלקים שווים חילקו את הצורה?'),a:d,hints:[H('ספרו את כל החלקים: גם הצבועים וגם הלבנים.')],rec:`חילקו ל-${d} חלקים`},
+    {type:'num',q:Q('כמה חלקים צבועים?'),a:n,hints:[H('ספרו רק את החלקים הכתומים.')],rec:`צבועים ${n}`},
+    {type:'frac',q:Q('איזה שבר צבוע? כתבו אותו.'),a:{n,d},hints:[H(`למעלה כותבים כמה צבועים (${n}), ולמטה לכמה חלקים חילקו (${d}).`)]}],end:{d:`${frH(n,d)} – ${fracW(n,d)}`,s:fracW(n,d)}}}},
+ {id:'f-mix',book:10,ch:'שברים – חלק א',title:'מספרים מעורבים',art:mixH(1,1,3),gen(l){const d=pick([[3,6],[2,4,3,6],[3,4,5,6,8]][l]),w=ri(1,3),n=ri(1,d-1);
+   if(l>0&&Math.random()<.5){const t=w*d+n;return {vis:bars([...Array(w)].map(()=>barSVG(d,d)).concat(barSVG(n,d))),steps:[
+     {type:'num',q:{d:`נהפוך את ${frH(t,d)} למספר מעורב. כל שלם הוא ${d} ${plur(d)}. כמה שלמים יש ב-${t} ${plur(d)}?`,s:`נהפוך ${fracW(t,d)} למספר מעורב. כל שלם הוא ${fracW(d,d)}. כמה שלמים יש?`},a:w,hints:[H(`כמה פעמים ${d} נכנס ב-${t}?`)]},
+     {type:'num',q:Q(`כמה ${plur(d)} נשארו מחוץ לשלמים?`),a:n,hints:[H(`${t} − ${w*d} = ?`)]},
+     {type:'mixed',q:Q('כתבו את המספר המעורב.'),a:{w,n,d}}],end:{d:`${frH(t,d)} = ${mixH(w,n,d)}`,s:`${fracW(t,d)} זה ${mixedW(w,n,d)}`}}}
+   return {vis:bars([...Array(w)].map(()=>barSVG(d,d)).concat(barSVG(n,d))),steps:[
+    {type:'num',q:Q('כמה צורות שלמות צבועות לגמרי?'),a:w,hints:[H('ספרו רק את הצורות שכולן כתומות.')]},
+    {type:'frac',q:Q('איזה שבר צבוע בצורה האחרונה?'),a:{n,d},hints:[H('למעלה: כמה חלקים צבועים. למטה: לכמה חלקים חילקו.')]},
+    {type:'mixed',q:Q('כתבו את המספר המעורב: שלמים, ולידם השבר.'),a:{w,n,d},hints:[H(`${w} שלמים, ועוד ${fracW(n,d)}.`)]}],end:{d:mixH(w,n,d),s:mixedW(w,n,d)}}}},
+ {id:'f-eq',book:10,ch:'שברים – חלק א',title:'שברים שווים',art:`${frH(1,2)}=${frH(2,4)}`,gen(l){const d=pick([[2,3],[2,3,4],[2,3,4,5]][l]),k=pick([[2],[2,3],[2,3,4]][l]),n=ri(1,d-1);
+   return {vis:bars([barSVG(n,d),barSVG(n*k,d*k)]),steps:[
+    {type:'num',q:{d:`${frH(n,d)} = ${frH('?',d*k)} – בכמה כפלו את המכנה ${d} כדי לקבל ${d*k}?`,s:`${fracW(n,d)} שווה לכמה ${plur(d*k)}? קודם: בכמה כפלו את ${d} כדי לקבל ${d*k}?`},a:k,hints:[H(`${d} × ? = ${d*k}`)]},
+    {type:'num',q:Q(`גם את המונה כופלים ב-${k}. כמה זה ${n} × ${k}?`),a:n*k,hints:[H('בשבר שווה כופלים את המונה ואת המכנה באותו מספר. הסתכלו על הפסים: הכתום תופס אותו מקום.')]},
+    {type:'frac',q:{d:`כתבו את השבר השווה ל-${frH(n,d)} עם מכנה ${d*k}.`,s:`כתבו את השבר השווה עם מכנה ${d*k}.`},a:{n:n*k,d:d*k}}],end:{d:`${frH(n,d)} = ${frH(n*k,d*k)}`,s:`${fracW(n,d)} שווה ${fracW(n*k,d*k)}`}}}},
+ {id:'pv',book:10,ch:'המספרים עד מיליון',title:'ערך המקום',art:'<span dir="ltr">47,215</span>',gen(l){const nd=[4,5,6][l];let N;do{N=ri(10**(nd-1),10**nd-1)}while(new Set(String(N)).size<nd);
+   const ds=digitsOf(N);
+   if(Math.random()<.5){const i=ri(1,nd-1),dg=ds[i];return {steps:[
+     {type:'num',q:Q(`מה ערך הספרה ${dg} במספר ${fmt(N)}?`),a:dg*10**i,hints:[H('מצאו את הספרה בטבלת המקומות.',placeTable(N,i)),H(`הספרה ${dg} נמצאת בעמודת ה${PLACE[i]}, ולכן ערכה ${dg} ${PLACE[i]}.`,placeTable(N,i))]}],end:H(`ערך הספרה ${dg} הוא ${fmt(dg*10**i)}`)}}
+   const parts=ds.map((d,i)=>[d,i]).reverse().filter(x=>x[0]).map(([d,i])=>`${d} ${PLACE[i]}`);
+   return {steps:[{type:'num',q:Q(`כתבו במספר: ${parts.join(', ')}.`),a:N,hints:[H('כתבו כל ספרה בעמודה שלה. בעמודה שאין בה כלום כותבים 0.',placeTable(null,-1,nd)),H('כך זה נראה בטבלה:',placeTable(N,-1,nd))]}],end:H(fmt(N))}}},
+ {id:'round',book:10,ch:'המספרים עד מיליון',title:'עיגול מספרים',art:'≈',gen(l){const u=[10,100,1000][l];let N;do{N=ri(u*3,u*99)}while(N%u===0||N%u===u/2);const lo=Math.floor(N/u)*u,hi=lo+u,r=N-lo<hi-N?lo:hi;
+   const name={10:'לעשרות',100:'למאות',1000:'לאלפים'}[u];
+   return {steps:[{type:'num',q:Q(`נעגל את ${fmt(N)} ${name}. מה המספר העגול הקרוב שקטן ממנו?`),a:lo,hints:[H(`מחליפים את הספרות מימין לעמודה באפסים.`)]},
+    {type:'num',q:Q('ומה המספר העגול הקרוב שגדול ממנו?'),a:hi,hints:[H(`${fmt(lo)} ועוד ${u}.`)],after:numLine(lo,hi,N)},
+    {type:'num',q:Q(`לאיזה מהם ${fmt(N)} קרוב יותר?`),a:r,hints:[H('הסתכלו על הישר: לאיזה צד הנקודה קרובה יותר? האמצע מסומן.',numLine(lo,hi,N))]}],end:H(`${fmt(N)} ≈ ${fmt(r)}`)}}},
+ {id:'vadd',book:10,ch:'המספרים עד מיליון',title:'חיבור במאונך',art:'<span dir="ltr">+</span>',gen:genVAdd},
+ {id:'vsub',book:10,ch:'המספרים עד מיליון',title:'חיסור במאונך ופריטה',art:'<span dir="ltr">−</span>',gen:genVSub},
+ {id:'mental',book:10,ch:'כפל וחילוק עד 200',title:'כפל וחילוק בעל פה',art:'<span dir="ltr">15×8</span>',gen(l){
+   if(l<2||Math.random()<.5){const a=ri(11,25),b=ri(2,Math.min(9,Math.floor(200/a))),t=Math.floor(a/10)*10,u=a%10;
+     return {vis:`<div class="expr" dir="ltr">${a} × ${b} = ${t} × ${b} + ${u} × ${b}</div>`,steps:[
+      {type:'num',q:Q(`מפרקים את ${a} ל-${t} ו-${u}. כמה זה ${t} × ${b}?`),a:t*b,hints:[H(`${t/10} × ${b} = ${t/10*b}, ומוסיפים אפס.`)]},
+      {type:'num',q:Q(`כמה זה ${u} × ${b}?`),a:u*b,hints:[H('לוח הכפל.')]},
+      {type:'num',q:Q(`ועכשיו מחברים: ${t*b} + ${u*b}?`),a:a*b}],end:H(`${a} × ${b} = ${a*b}`)}}
+   const v=ri(3,8),q=ri(11,Math.floor(200/v)),N=v*q,big=v*10,rest=N-big;
+   return {vis:`<div class="expr" dir="ltr">${N} : ${v} = ${big} : ${v} + ${rest} : ${v}</div>`,steps:[
+    {type:'num',q:Q(`מפרקים את ${N} ל-${big} ו-${rest}. כמה זה ${big} : ${v}?`),a:10,hints:[H(`${v} × 10 = ${big}`)]},
+    {type:'num',q:Q(`כמה זה ${rest} : ${v}?`),a:rest/v,hints:[H(`${v} × ? = ${rest}`)]},
+    {type:'num',q:Q(`ועכשיו מחברים: 10 + ${rest/v}?`),a:q}],end:H(`${N} : ${v} = ${q}`)}}},
+ {id:'gim',book:10,ch:'גימטרייה',title:'גימטרייה',art:'א=1',gen(l){
+   if(l<2){const pool=l===0?'אבגדהוזחטי':'אבגדהוזחטיכלמנסעפצקרשת';const c=pick(pool.split(''));
+     return {steps:[{type:'num',q:{d:`מה הערך של האות <b class="heb">${c}</b>?`,s:`מה הערך של האות ${GNAME[c]}?`},a:GIM[c],hints:[H('א עד ט הן היחידות (1 עד 9), י עד צ הן העשרות, ק עד ת הן המאות.'),H('הנה הטבלה:',gimTable())]}],end:{d:`${c} = ${GIM[c]}`,s:`${GNAME[c]} שווה ${GIM[c]}`}}}
+   const w=pick(['אב','גד','חי','יד','לב','גן','טל','אור','כלב','שיר','דבש','מים','בית','יום','שמש']);const ls=w.split('');const sum=ls.reduce((t,c)=>t+GIM[c],0);
+   return {vis:`<div class="expr heb">${w}</div>`,steps:[...ls.map(c=>({type:'num',q:{d:`מה הערך של <b class="heb">${c}</b>?`,s:`מה הערך של ${GNAME[c]}?`},a:GIM[c],hints:[H('הנה הטבלה:',gimTable())],rec:`${c} = ${GIM[c]}`})),
+     {type:'num',q:Q(`עכשיו מחברים: ${ls.map(c=>GIM[c]).join(' + ')}?`),a:sum}],end:H(`${w} = ${sum}`)}}},
+ {id:'f-cmp',book:11,ch:'שברים – חלק ב',title:'השוואת שברים',art:`${frH(2,5)}?${frH(3,5)}`,gen(l){let a,b,c,d,why;
+   if(l===0){d=b=pick([3,4,5,6,8]);a=ri(1,d-1);do{c=ri(1,d-1)}while(c===a);why='כשהמכנים שווים, החלקים באותו גודל – יותר חלקים זה יותר.'}
+   else if(l===1){a=c=ri(1,3);b=pick([3,4,5,6,8].filter(x=>x>a));do{d=pick([2,3,4,5,6,8,10].filter(x=>x>a))}while(d===b);why='כשהמונים שווים: כשמחלקים לפחות חלקים, כל חלק גדול יותר.'}
+   else{b=pick([2,3,4,5]);d=b*2;a=ri(1,b-1);c=ri(1,d-1);why=`נהפוך את ${a}/${b} לשבר עם מכנה ${d}: זה ${a*2}/${d}.`}
+   const va=a/b,vc=c/d,ans=va>vc?'L':vc>va?'R':'E';
+   return {vis:'',steps:[{type:'choice',q:{d:`איזה שבר גדול יותר: ${frH(a,b)} או ${frH(c,d)}?`,s:`איזה שבר גדול יותר: ${fracW(a,b)}, או ${fracW(c,d)}?`},a:ans,opts:[{v:'L',d:frH(a,b),s:fracW(a,b)},{v:'R',d:frH(c,d),s:fracW(c,d)},{v:'E',d:'הם שווים'}],
+     hints:[H(why),H('הסתכלו על הפסים: איזה חלק כתום ארוך יותר?',bars([barSVG(a,b),barSVG(c,d)]))]}],end:{d:ans==='E'?`${frH(a,b)} = ${frH(c,d)}`:`${frH(ans==='L'?a:c,ans==='L'?b:d)} גדול יותר`,s:''}}}},
+ {id:'f-add',book:11,ch:'שברים – חלק ב',title:'חיבור וחיסור שברים (מכנים שווים)',art:`${frH(1,5)}+${frH(2,5)}`,gen(l){const d=pick([4,5,6,8,10]);let a,b,op=l===0?'+':pick(['+','−']);
+   if(op==='−'){a=ri(2,d-1);b=ri(1,a-1)}else if(l<2){a=ri(1,d-2);b=ri(1,d-1-a)}else{a=ri(1,d-1);b=ri(1,d-1)}
+   const r=op==='+'?a+b:a-b;
+   const steps=[{type:'num',q:{d:`${frH(a,d)} ${op} ${frH(b,d)} – כמה ${plur(d)} יש בסך הכול?`,s:`${fracW(a,d)} ${op==='+'?'ועוד':'פחות'} ${fracW(b,d)}. כמה ${plur(d)} זה?`},a:r,hints:[H(`סופרים ${plur(d)} כמו שסופרים חפצים: ${a} ${op} ${b}.`,bars([barSVG(a,d),barSVG(b,d)]))]},
+     {type:'frac',q:Q('כתבו את התשובה כשבר. המכנה לא משתנה!'),a:{n:r,d},equiv:true,hints:[H(`למעלה ${r}, למטה ${d}.`)]}];
+   if(r>d&&r%d)steps.push({type:'mixed',q:Q('השבר גדול משלם. כתבו אותו כמספר מעורב.'),a:{w:Math.floor(r/d),n:r%d,d},hints:[H(`כמה פעמים ${d} נכנס ב-${r}? וכמה נשאר?`)]});
+   return {steps,end:{d:`${frH(a,d)} ${op} ${frH(b,d)} = ${frH(r,d)}`,s:`${fracW(a,d)} ${op==='+'?'ועוד':'פחות'} ${fracW(b,d)} זה ${fracW(r,d)}`}}}},
+ {id:'f-add2',book:11,ch:'שברים – חלק ב',title:'חיבור וחיסור שברים (מכנה כפולה)',art:`${frH(1,3)}+${frH(1,6)}`,gen(l){const d=pick([2,3,4,5]),k=l===0?2:pick([2,3]),D=d*k;let a=ri(1,d-1),b,op=l===0?'+':pick(['+','−']);
+   if(op==='+')b=ri(1,Math.max(1,D-1-a*k));else{b=ri(1,a*k-1)}
+   const r=op==='+'?a*k+b:a*k-b;
+   return {steps:[{type:'num',q:{d:`${frH(a,d)} ${op} ${frH(b,D)} – קודם נהפוך את ${frH(a,d)} ל-${plur(D)}: ${frH(a,d)} = ${frH('?',D)}`,s:`${fracW(a,d)} ${op==='+'?'ועוד':'פחות'} ${fracW(b,D)}. קודם נהפוך ${fracW(a,d)} ל${plur(D)}. כמה ${plur(D)} זה?`},a:a*k,hints:[H(`${d} × ${k} = ${D}, ולכן כופלים גם את ${a} ב-${k}.`,bars([barSVG(a,d),barSVG(a*k,D)]))]},
+     {type:'num',q:{d:`${frH(a*k,D)} ${op} ${frH(b,D)} – כמה ${plur(D)}?`,s:`${fracW(a*k,D)} ${op==='+'?'ועוד':'פחות'} ${fracW(b,D)}. כמה ${plur(D)}?`},a:r,hints:[H(`${a*k} ${op} ${b}`)]},
+     {type:'frac',q:Q('כתבו את התשובה כשבר.'),a:{n:r,d:D},equiv:true,hints:[H(`למעלה ${r}, למטה ${D}.`)]}],end:{d:`${frH(a,d)} ${op} ${frH(b,D)} = ${frH(r,D)}`,s:''}}}},
+ {id:'f-wx',book:11,ch:'שברים – חלק ב',title:'כפל שלם בשבר',art:`3×${frH(1,4)}`,gen(l){const d=pick([3,4,5,6,8]),a=ri(1,l===0?1:d-1),m=ri(2,l===2?6:4),r=m*a;
+   const steps=[{type:'num',q:{d:`${m} × ${frH(a,d)} – זה ${m} פעמים ${frH(a,d)}. כמה ${plur(d)} יש בסך הכול?`,s:`${m} פעמים ${fracW(a,d)}. כמה ${plur(d)} יש בסך הכול?`},a:r,hints:[H(`${m} × ${a} = ?`,bars([...Array(m)].map(()=>barSVG(a,d))))]},
+     {type:'frac',q:Q('כתבו את התשובה כשבר.'),a:{n:r,d},equiv:true}];
+   if(r>d&&r%d)steps.push({type:'mixed',q:Q('כתבו את התשובה כמספר מעורב.'),a:{w:Math.floor(r/d),n:r%d,d},hints:[H(`כמה פעמים ${d} נכנס ב-${r}? וכמה נשאר?`)]});
+   return {steps,end:{d:`${m} × ${frH(a,d)} = ${frH(r,d)}`,s:`${m} כפול ${fracW(a,d)} זה ${fracW(r,d)}`}}}},
+ {id:'x10',book:11,ch:'כפל וחילוק – חלק א',title:'כפל ב-10, 100, 1,000 ובעשרות שלמות',art:'<span dir="ltr">×100</span>',gen(l){
+   if(l===0){const n=ri(2,99),p=pick([10,100,1000]);return {steps:[{type:'num',q:Q(`כמה זה ${n} × ${fmt(p)}?`),a:n*p,hints:[H(`כופלים ב-${fmt(p)}: מוסיפים ${String(p).length-1} אפסים בסוף המספר.`)]}],end:H(`${n} × ${fmt(p)} = ${fmt(n*p)}`)}}
+   const a=ri(2,9),b=ri(2,9),k=l===1?1:ri(1,2),B=b*10**k,swap=Math.random()<.5;
+   if(l===2&&Math.random()<.4){const N=a*B;return {steps:[{type:'num',q:Q(`קודם בלי האפסים: כמה זה ${a*b} : ${a}?`),a:b},{type:'num',q:Q(`אז כמה זה ${fmt(N)} : ${a}?`),a:B,hints:[H(`${a*b} : ${a} = ${b}, ומוסיפים ${k} אפסים.`)]}],end:H(`${fmt(N)} : ${a} = ${fmt(B)}`)}}
+   const ex=swap?`${fmt(B)} × ${a}`:`${a} × ${fmt(B)}`;
+   return {steps:[{type:'num',q:Q(`${ex} – קודם בלי האפסים: כמה זה ${a} × ${b}?`),a:a*b,hints:[H('לוח הכפל.')]},
+     {type:'num',q:Q(`עכשיו מוסיפים ${k===1?'אפס אחד':k+' אפסים'}. כמה זה ${ex}?`),a:a*B,hints:[H(`${a*b} ועוד ${k===1?'אפס':k+' אפסים'} בסוף.`)]}],end:H(`${ex} = ${fmt(a*B)}`)}}},
+ {id:'distr',book:11,ch:'כפל וחילוק – חלק א',title:'חוק הפילוג',art:'<span dir="ltr">a×(b+c)</span>',gen(l){const a=ri(3,9);
+   if(l<2){const n=l===0?ri(12,49):ri(112,349),parts=String(n).split('').reverse().map((d,i)=>+d*10**i).filter(Boolean).reverse();
+     return {vis:`<div class="expr" dir="ltr">${a} × ${n} = ${parts.map(p=>`${a} × ${p}`).join(' + ')}</div>`,steps:[...parts.map(p=>({type:'num',q:Q(`כמה זה ${a} × ${p}?`),a:a*p,hints:[H(p>=10?`${a} × ${String(p).replace(/0+$/,'')} ומוסיפים אפסים.`:'לוח הכפל.')],rec:`${a} × ${p} = ${a*p}`})),
+       {type:'num',q:Q(`עכשיו מחברים: ${parts.map(p=>a*p).join(' + ')}?`),a:a*n}],end:H(`${a} × ${n} = ${fmt(a*n)}`)}}
+   const q=ri(12,29),N=a*q,big=a*10*Math.floor(q/10),rest=N-big;
+   return {vis:`<div class="expr" dir="ltr">${N} : ${a} = ${big} : ${a} + ${rest} : ${a}</div>`,steps:[
+     {type:'num',q:Q(`כמה זה ${big} : ${a}?`),a:big/a},{type:'num',q:Q(`כמה זה ${rest} : ${a}?`),a:rest/a},{type:'num',q:Q(`מחברים: ${big/a} + ${rest/a}?`),a:q}],end:H(`${N} : ${a} = ${q}`)}}},
+ {id:'order',book:11,ch:'כפל וחילוק – חלק א',title:'סדר פעולות חשבון',art:'<span dir="ltr">( )</span>',gen:genOrder},
+ {id:'divis',book:11,ch:'סימני התחלקות',title:'סימני התחלקות',art:'<span dir="ltr">÷3?</span>',gen(l){const N=ri(100,9999),YN=[{v:'y',d:'כן'},{v:'n',d:'לא'}];
+   const sum=String(N).split('').reduce((t,c)=>t+ +c,0);
+   if(l===0){const k=pick([2,5,10]),u=N%10,ok=N%k===0,rule={2:'מספר מתחלק ב-2 אם ספרת היחידות זוגית: 0, 2, 4, 6, 8.',5:'מספר מתחלק ב-5 אם ספרת היחידות היא 0 או 5.',10:'מספר מתחלק ב-10 אם ספרת היחידות היא 0.'}[k];
+     return {steps:[{type:'num',q:Q(`מה ספרת היחידות של ${fmt(N)}?`),a:u,hints:[H('ספרת היחידות היא הספרה האחרונה מימין.')]},{type:'choice',q:Q(`האם ${fmt(N)} מתחלק ב-${k}?`),a:ok?'y':'n',opts:YN,hints:[H(rule)]}],end:H(`${fmt(N)} ${ok?'מתחלק':'לא מתחלק'} ב-${k}`)}}
+   const k=l===1?pick([3,9]):6,ok=N%k===0;
+   const steps=[];if(k===6)steps.push({type:'choice',q:Q(`האם ${fmt(N)} זוגי?`),a:N%2?'n':'y',opts:YN,hints:[H('מספר זוגי נגמר ב-0, 2, 4, 6 או 8.')]});
+   steps.push({type:'num',q:Q(`מה סכום הספרות של ${fmt(N)}?`),a:sum,hints:[H(`${String(N).split('').join(' + ')}`)]});
+   steps.push({type:'choice',q:Q(`האם ${fmt(N)} מתחלק ב-${k}?`),a:ok?'y':'n',opts:YN,hints:[H(k===6?'מתחלק ב-6 רק אם הוא זוגי וגם סכום הספרות מתחלק ב-3.':`מתחלק ב-${k} אם סכום הספרות (${sum}) מתחלק ב-${k}.`)]});
+   return {steps,end:H(`${fmt(N)} ${ok?'מתחלק':'לא מתחלק'} ב-${k}`)}}},
+ {id:'wp1',book:11,ch:'בעיות מילוליות',title:'בעיות מילוליות חד-שלביות',art:'?',gen:genWP1},
+ {id:'wp2',book:11,ch:'בעיות מילוליות',title:'בעיות מילוליות דו-שלביות',art:'??',gen:genWP2},
+ {id:'f-of',book:12,ch:'שברים – חלק ג',title:'חלק מכמות',art:`${frH(1,3)} מ-12`,gen(l){const d=pick([2,3,4,5,6]),k=ri(2,l===2?9:5),N=d*k,a=l===0?1:ri(1,d-1);
+   const steps=[{type:'num',q:{d:`${frH(1,d)} מ-${N}: מחלקים ${N} ל-${d} קבוצות שוות. כמה בכל קבוצה?`,s:`${fracW(1,d)} מ-${N}. מחלקים ${N} ל-${d} קבוצות שוות. כמה בכל קבוצה?`},a:k,vis:dotGroups(N,k),hints:[H(`${N} : ${d} = ?`,dotGroups(N,k,1))]}];
+   if(a>1)steps.push({type:'num',q:{d:`${frH(a,d)} זה ${a} קבוצות כאלה. כמה זה ${a} × ${k}?`,s:`${fracW(a,d)} זה ${a} קבוצות. כמה זה ${a} כפול ${k}?`},a:a*k,vis:dotGroups(N,k,a)});
+   return {steps,end:{d:`${frH(a,d)} מ-${N} = ${a*k}`,s:`${fracW(a,d)} מ-${N} זה ${a*k}`}}}},
+ {id:'vmul',book:12,ch:'כפל וחילוק – חלק ב',title:'כפל במאונך',art:'<span dir="ltr">×</span>',gen:genVMul},
+ {id:'divr',book:12,ch:'כפל וחילוק – חלק ב',title:'חילוק עם שארית',art:'<span dir="ltr">23:4</span>',gen(l){const v=ri(2,l===0?5:9),q=ri(2,l===2?12:9),r=ri(1,v-1),N=v*q+r;
+   return {vis:'',steps:[{type:'num',q:Q(`${N} : ${v} – מה המספר הכי גדול בלוח הכפל של ${v} שלא עובר את ${N}?`),a:v*q,hints:[H(`${[...Array(12).keys()].map(k=>v*(k+1)).filter(x=>x<=N+v).join(', ')}`),H('ככה זה נראה בקבוצות:',dotGroups(N,v))]},
+     {type:'num',q:Q(`כמה זה ${v*q} : ${v}?`),a:q},{type:'num',q:Q(`כמה נשאר? ${N} − ${v*q}`),a:r},
+     {type:'divrem',q:Q(`כתבו את התשובה: ${N} : ${v} = ?`),a:{q,r}}],end:H(`${N} : ${v} = ${q} (שארית ${r})`)}}},
+ {id:'ldiv',book:12,ch:'כפל וחילוק – חלק ב',title:'חילוק ארוך (במאונך)',art:'<span dir="ltr">)‾</span>',gen:genLDiv},
+ {id:'prime',book:12,ch:'מספרים ראשוניים ופריקים',title:'ראשוני או פריק?',art:'7',gen(l){const max=[30,60,100][l];const isP=n=>{for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true};
+   const N=Math.random()<.45?pick([...Array(max).keys()].filter(n=>n>3&&isP(n))):pick([...Array(max).keys()].filter(n=>n>3&&!isP(n)));const p=isP(N);
+   const tbl=`<div class="gtab">${[2,3,5,7].filter(k=>k<N).map(k=>`<span><b dir="ltr">${N} : ${k}</b>${N%k?'שארית '+N%k:'בדיוק '+N/k}</span>`).join('')}</div>`;
+   const steps=[{type:'choice',q:Q(`האם ${N} מספר ראשוני או פריק?`),a:p?'p':'c',opts:[{v:'p',d:'ראשוני'},{v:'c',d:'פריק'}],hints:[H('מספר ראשוני מתחלק רק ב-1 ובעצמו. נסו לחלק ב-2, 3, 5, 7.'),H('הנה הבדיקה:',tbl)]}];
+   if(!p)steps.push({type:'num',q:Q(`נכון, ${N} פריק. במה הוא מתחלק? כתבו מספר אחד (לא 1 ולא ${N}).`),check:v=>v>1&&v<N&&N%v===0,a:[2,3,5,7].find(k=>N%k===0),hints:[H('הנה הבדיקה:',tbl)]});
+   return {steps,end:H(p?`${N} ראשוני: מתחלק רק ב-1 וב-${N}`:`${N} פריק`)}}},
+ {id:'data',book:12,ch:'חקר נתונים',title:'קריאת דיאגרמה',art:'▮▮',gen(l){const cats=pick([['כדורגל','כדורסל','התעמלות','ריקוד'],['פופ','רוק','היפ-הופ','שירי ארץ ישראל'],['כלבים','חתולים','תוכים','דגים']]);const step=[1,5,5][l],top=[10,40,40][l];
+   const vals=shuffle([...Array(top/step)].map((_,k)=>(k+1)*step)).slice(0,4);const i=rnd(4);let j;do{j=rnd(4)}while(j===i);const hi=vals[i]>vals[j]?i:j,lo=hi===i?j:i;
+   const vis=chartSVG(cats,vals,top,step);const read=k=>H(`עקבו בעיניים מראש העמודה "${cats[k]}" אל המספר שבציר.`);
+   const kind=pick(l===0?['one','diff']:['one','diff','sum']);
+   if(kind==='one')return {vis,steps:[{type:'num',q:Q(`כמה ילדים בחרו ${cats[i]}?`),a:vals[i],hints:[read(i)]}],end:H(`${cats[i]}: ${vals[i]}`)};
+   if(kind==='sum')return {vis,steps:[...cats.map((c,k)=>({type:'num',q:Q(`כמה בחרו ${c}?`),a:vals[k],hints:[read(k)],rec:`${c}: ${vals[k]}`})),{type:'num',q:Q(`כמה ילדים השתתפו בסקר? ${vals.join(' + ')}`),a:vals.reduce((t,x)=>t+x,0)}],end:H(`בסך הכול ${vals.reduce((t,x)=>t+x,0)}`)};
+   return {vis,steps:[{type:'num',q:Q(`כמה בחרו ${cats[hi]}?`),a:vals[hi],hints:[read(hi)],rec:`${cats[hi]}: ${vals[hi]}`},{type:'num',q:Q(`כמה בחרו ${cats[lo]}?`),a:vals[lo],hints:[read(lo)],rec:`${cats[lo]}: ${vals[lo]}`},
+     {type:'num',q:Q(`בכמה יותר ילדים בחרו ${cats[hi]} מאשר ${cats[lo]}?`),a:vals[hi]-vals[lo],hints:[H(`"בכמה יותר" – מחסרים: ${vals[hi]} − ${vals[lo]}.`)]}],end:H(`${vals[hi]} − ${vals[lo]} = ${vals[hi]-vals[lo]}`)}}},
+ {id:'chance',book:12,ch:'חקר נתונים וסיכויים',title:'סיכויים',art:'🎲',gen(l){const COL=[['🔴','אדום'],['🔵','כחול'],['🟢','ירוק'],['🟡','צהוב']];
+   const k=l===0?2:3,used=shuffle(COL).slice(0,k),cnt=used.map(()=>ri(1,6));const bag=`<div class="bag">${shuffle(used.flatMap((c,i)=>Array(cnt[i]).fill(c[0]))).join(' ')}</div>`;
+   if(l===0){const other=COL.find(c=>!used.includes(c)),ask=pick([used[0],other]),inBag=used.includes(ask);
+     const opts=[{v:'c',d:'בטוח'},{v:'p',d:'אפשרי'},{v:'i',d:'בלתי אפשרי'}];
+     return {vis:bag,steps:[{type:'choice',q:Q(`מוציאים כדור אחד בלי להסתכל. האם יכול לצאת כדור ${ask[1]}?`),a:inBag?'p':'i',opts,hints:[H(inBag?`יש בשקית כדורים בצבע ${ask[1]}, אבל גם בצבעים אחרים.`:`האם יש בשקית בכלל כדור ${ask[1]}?`)]}],end:H(inBag?'אפשרי':'בלתי אפשרי')}}
+   let a=0,b=1;if(cnt[a]===cnt[b]&&Math.random()<.6)cnt[b]++;
+   const bag2=`<div class="bag">${shuffle(used.flatMap((c,i)=>Array(cnt[i]).fill(c[0]))).join(' ')}</div>`,ans=cnt[a]>cnt[b]?'a':cnt[b]>cnt[a]?'b':'e';
+   return {vis:bag2,steps:[{type:'num',q:Q(`כמה כדורים בצבע ${used[a][1]} יש בשקית?`),a:cnt[a]},{type:'num',q:Q(`וכמה בצבע ${used[b][1]}?`),a:cnt[b]},
+     {type:'choice',q:Q(`לאיזה צבע יש סיכוי גדול יותר לצאת?`),a:ans,opts:[{v:'a',d:`${used[a][0]} ${used[a][1]}`,s:used[a][1]},{v:'b',d:`${used[b][0]} ${used[b][1]}`,s:used[b][1]},{v:'e',d:'הסיכוי שווה'}],hints:[H('לצבע שיש ממנו יותר כדורים יש סיכוי גדול יותר.')]}],end:H('')}}},
+ {id:'pow',book:12,ch:'חזקות',title:'חזקות',art:'2<sup>3</sup>',gen(l){const b=l===0?ri(2,5):l===1?ri(2,6):pick([2,3,10]),e=l===0?2:l===1?ri(2,3):ri(3,4);const v=b**e,exp=Array(e).fill(b).join(' × ');
+   return {steps:[{type:'choice',q:{d:`מה המשמעות של <span dir="ltr">${b}<sup>${e}</sup></span>?`,s:`מה המשמעות של ${b} בחזקת ${e}?`},a:'r',opts:shuffle([{v:'r',d:`<span dir="ltr">${exp}</span>`},{v:'w',d:`<span dir="ltr">${b} × ${e}</span>`},{v:'x',d:`<span dir="ltr">${e} × ${e}</span>`}]),
+     hints:[H(`${b} בחזקת ${e}: כופלים את ${b} בעצמו, ${e} פעמים.`)]},
+     {type:'num',q:Q(`כמה זה ${exp}?`),a:v,hints:[H(`קודם ${b} × ${b} = ${b*b}${e>2?`, ואז ממשיכים`:''}.`)]}],end:{d:`<span dir="ltr">${b}<sup>${e}</sup> = ${fmt(v)}</span>`,s:`${b} בחזקת ${e} זה ${v}`}}}},
+];
+const TOPIC=Object.fromEntries(TOPICS.map(t=>[t.id,t]));
+const FOCUS_DEFAULT=['f-cmp','f-add','f-add2','f-wx','wp1','wp2'];
+const BOOKS={10:'שבילים 10',11:'שבילים 11',12:'שבילים 12'};
+function chartSVG(cats,vals,top,step){const W=320,Hh=220,x0=36,y0=180,ph=150,bw=46,gap=(W-x0-10-bw*4)/4;const y=v=>y0-v/top*ph;
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${Hh}" width="${W}" height="${Hh}" role="img" aria-label="דיאגרמת עמודות">`;
+  for(let v=0;v<=top;v+=step*(top/step>10?2:1))s+=`<line x1="${x0}" x2="${W-6}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${x0-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${v}</text>`;
+  cats.forEach((c,i)=>{const x=x0+gap/2+i*(bw+gap);s+=`<rect x="${x}" y="${y(vals[i])}" width="${bw}" height="${y0-y(vals[i])}" rx="4" fill="var(--accent)"/><text x="${x+bw/2}" y="${y0+16}" text-anchor="middle" font-size="12" fill="var(--ink)">${c}</text>`});
+  return s+`<line x1="${x0}" x2="${x0}" y1="${y0-ph}" y2="${y0}" stroke="var(--ink)" stroke-width="2"/><line x1="${x0}" x2="${W-6}" y1="${y0}" y2="${y0}" stroke="var(--ink)" stroke-width="2"/></svg>`}
+
+/* ---------- the step engine ---------- */
+function tstat(id){return S.topics[id]||(S.topics[id]={c:0,h:0,w:0,s:0,lvl:0})}
+function mathItem(sess){
+  const T0=TOPIC[sess.arg],st=tstat(T0.id);
+  let item;try{item=T0.gen(st.lvl)}catch(e){item=T0.gen(0)}
+  let si=0,used=0,wrong=0,inp={},active=null,doneRecs=[],tapped=new Set(),vis=item.vis||'';
+  window.__item=item;
+  const fields=step=>({num:['v'],frac:['n','d'],mixed:['w','n','d'],divrem:['q','r']})[step.type]||[];
+  function boxes(step){const b=k=>`<button class="fb ${active===k?'on':''}" data-k="${k}" aria-label="${({v:'תשובה',n:'מונה',d:'מכנה',w:'שלמים',q:'מנה',r:'שארית'})[k]}">${inp[k]?fmt(inp[k]):'?'}</button>`;
+    if(step.type==='num')return `<div class="numin">${b('v')}</div>`;
+    if(step.type==='frac')return `<div class="frin" dir="ltr"><div class="fcol">${b('n')}<hr>${b('d')}</div></div>`;
+    if(step.type==='mixed')return `<div class="frin" dir="ltr">${b('w')}<div class="fcol">${b('n')}<hr>${b('d')}</div></div>`;
+    if(step.type==='divrem')return `<div class="drin"><label>תוצאה</label>${b('q')}<label>שארית</label>${b('r')}</div>`;
+    if(step.type==='choice')return `<div class="copts">${step.opts.map(o=>`<button class="copt" data-v="${o.v}">${o.d}</button>`).join('')}</div>`;
+    if(step.type==='tap'&&step.where==='inline')return `<div class="toks" dir="ltr">${step.tokens.map((t,i)=>`<button class="tok" data-i="${i}">${t.t}</button>`).join('')}</div>`;
+    return ''}
+  function storyHTML(step){if(!item.story)return '';
+    if(step&&step.type==='tap'&&step.where==='story')return `<div class="story tapme">${step.tokens.map((t,i)=>`<button class="tok ${tapped.has(i)?'got':''}" data-i="${i}">${t.t}</button>`).join(' ')}</div>`;
+    return `<div class="story">${item.story.replace(/(\d[\d,]*)/g,'<b>$1</b>')}</div>`}
+  function render(){
+    const step=item.steps[si];if(step.vis!==undefined)vis=step.vis;
+    active=fields(step)[0]||null;inp={};wrong=0;tapped=new Set();
+    app.innerHTML=`${topBar(true,sess)}<div class="card mcard">
+      <p class="eyebrow">${T0.title}</p>
+      ${storyHTML(step)}
+      <div class="vis" id="vis">${vis}</div>
+      ${doneRecs.length?`<ul class="dsteps">${doneRecs.map(x=>`<li>✓ ${ltrMath(x)}</li>`).join('')}</ul>`:''}
+      <p class="msg q" id="msg">${ltrMath(step.q.d)}</p>
+      <div id="inp">${boxes(step)}</div>
+      <div id="help" hidden></div><p class="msg okmsg" id="okm" hidden></p><div id="after" hidden></div></div>
+      ${fields(step).length?padHTML():''}<div class="stage">${petEl('',true)}</div>`;
+    bindTop();bind(step);window.__step=step;
+  }
+  function padHTML(){return `<div class="pad" id="pad">${[1,2,3,4,5,6,7,8,9].map(d=>`<button data-d="${d}">${d}</button>`).join('')}<button data-d="del" aria-label="מחיקה">⌫</button><button data-d="0">0</button><button data-d="ok" class="go" aria-label="בדיקה">✓</button></div>`}
+  function redrawBoxes(step){document.getElementById('inp').innerHTML=boxes(step);bindBoxes(step)}
+  function bindBoxes(step){document.querySelectorAll('#inp .fb').forEach(b=>b.onclick=()=>{active=b.dataset.k;redrawBoxes(step)})}
+  function bind(step){
+    bindBoxes(step);
+    document.querySelectorAll('#pad button').forEach(b=>b.onclick=()=>{const d=b.dataset.d;if(!active)return;
+      if(d==='ok')return check(step);
+      if(d==='del')inp[active]=(inp[active]||'').slice(0,-1);else if((inp[active]||'').length<7)inp[active]=(inp[active]||'')+d;
+      // fraction: after typing the numerator, the next tap moves on only when she taps the box; keep it explicit
+      redrawBoxes(step)});
+    document.querySelectorAll('.copt').forEach(b=>b.onclick=()=>{if(b.disabled||document.getElementById('inp').classList.contains('locked'))return;
+      if(b.dataset.v===String(step.a)){b.classList.add('yes');right(step,(step.opts.find(o=>o.v===b.dataset.v)||{}).d)}
+      else{b.classList.add('nope');b.disabled=true;miss(step);const box=document.getElementById('inp');box.classList.add('locked');setTimeout(()=>box.classList.remove('locked'),1500)}});
+    document.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,t=step.tokens[i];
+      if(t.ok){if(step.where==='inline'){b.classList.add('got');return right(step,t.t)}tapped.add(i);b.classList.add('got');
+        if(step.tokens.every((x,j)=>!x.ok||tapped.has(j)))right(step,'')}
+      else{b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');wrong++;if(step.where==='inline'||wrong%2===0)miss(step)}});
+  }
+  function check(step){
+    const f=fields(step);if(f.some(k=>!inp[k])){const m=document.getElementById('okm');m.hidden=false;m.textContent=f.length>1?'צריך למלא את כל התיבות. לחצו על תיבה כדי לכתוב בה.':'קודם כותבים מספר.';return}
+    const v=k=>+inp[k];let ok;
+    if(step.type==='num')ok=step.check?step.check(v('v')):v('v')===step.a;
+    else if(step.type==='frac')ok=step.equiv?(v('d')>0&&v('n')*step.a.d===step.a.n*v('d')):(v('n')===step.a.n&&v('d')===step.a.d);
+    else if(step.type==='mixed')ok=v('w')===step.a.w&&v('d')>0&&v('n')<v('d')&&v('n')*step.a.d===step.a.n*v('d');
+    else if(step.type==='divrem')ok=v('q')===step.a.q&&v('r')===step.a.r;
+    if(ok)right(step,f.map(k=>inp[k]).join(step.type==='divrem'?' שארית ':'/'));else{miss(step);inp={};active=f[0];redrawBoxes(step)}
+  }
+  function answerText(step){const a=step.a;if(step.type==='frac')return {d:frH(a.n,a.d),s:fracW(a.n,a.d)};if(step.type==='mixed')return {d:mixH(a.w,a.n,a.d),s:mixedW(a.w,a.n,a.d)};
+    if(step.type==='divrem')return {d:`${a.q} (שארית ${a.r})`,s:`${a.q}, שארית ${a.r}`};if(step.type==='choice'){const o=step.opts.find(o=>o.v===a);return {d:o.d,s:o.s||sp(o.d)}}
+    if(step.type==='tap'){const t=step.tokens.find(t=>t.ok);return {d:t?t.t:'',s:t?sp(t.t):''}}return {d:fmt(a),s:String(a)}}
+  function miss(step){used++;S.hints++;wrong++;anim('think',1300);
+    const h=document.getElementById('help');h.hidden=false;const hs=step.hints||[];let hint;
+    if(wrong<=hs.length)hint=hs[wrong-1];
+    else{const at=answerText(step);hint={d:step.type==='choice'||step.type==='tap'?`התשובה היא: ${at.d}. לחצו עליה ונמשיך.`:`התשובה היא ${at.d}. כתבו אותה ונמשיך.`,s:`התשובה היא ${at.s}.`}}
+    if(!hint)hint={d:'נסו שוב, לאט.',s:'נסו שוב, לאט.'};
+    h.innerHTML=`<div class="helpcard"><p>${ltrMath(hint.d)}</p></div>`;if(hint.vis)document.getElementById('vis').innerHTML=hint.vis;
+    narrate([[hint.s||sp(hint.d),'he']],0)}
+  function right(step,shown){
+    const at=answerText(step);doneRecs.push(step.rec||`${stripTags(step.q.d).length>60?'':step.q.d+' '}<b>${at.d}</b>`);
+    if(step.after)vis=step.after;
+    const okm=document.getElementById('okm');okm.hidden=false;okm.innerHTML=ltrMath(step.ok?step.ok.d:pick(['נכון!','יופי!','מצוין!']));
+    if(step.after)document.getElementById('vis').innerHTML=step.after;
+    document.getElementById('help').hidden=true;const pad=document.getElementById('pad');if(pad)pad.setAttribute('aria-disabled','true');
+    document.querySelectorAll('.copt,.tok').forEach(b=>b.disabled=true);
+    const okS=step.ok?step.ok.s:'נכון!';
+    si++;
+    if(si<item.steps.length){setTimeout(()=>{render();narrate([[okS,'he'],[item.steps[si].q.s,'he']],0)},step.ok?1600:700);return}
+    // the whole exercise is done
+    const lvlUp=finishTopic(T0,st,used===0);earn(sess);
+    const p=used===0?praise():praiseHelp();
+    finishItem(sess,`<p class="msg">${plain(p)}</p><p class="endline" dir="auto">${ltrMath(item.end?item.end.d:'')}</p>${lvlUp?`<p class="lvlup">עלית שלב! עכשיו שלב ${st.lvl+1} מתוך 3</p>`:''}`,
+      ()=>narrate([[okS,'he'],[p,'he']].concat(item.end&&item.end.s?[[item.end.s,'he']]:[]).concat(lvlUp?[['עלית שלב!','he']]:[]),0));
+  }
+  render();
+  narrate((item.story?[[sp(item.story),'he']]:[]).concat([[item.steps[0].q.s,'he']]));
+}
+function finishTopic(T0,st,clean){
+  if(clean){st.c++;st.s++}else{st.h++;st.s=0}
+  if(!clean)st.w++;
+  if(st.s>=3&&st.lvl<2){st.lvl++;st.s=0;save();return true}save();return false}
+
+/* ---------- topic picker ---------- */
+function topicBtn(t){const st=S.topics[t.id];const lv=st?st.lvl:0;const stars=[0,1,2].map(i=>`<i class="${st&&(i<lv||(i===lv&&st.c>0))?'on':''}"></i>`).join('');
+  return `<button class="tp" data-id="${t.id}"><span class="tp-art">${t.art}</span><b>${t.title}</b><span class="lv" aria-label="שלב ${lv+1} מתוך 3">${stars}</span></button>`}
+function renderShvilim(){
+  const focus=(S.focus||FOCUS_DEFAULT).map(id=>TOPIC[id]).filter(Boolean);
+  const intro=`${K('בַּחֲרִי','בְּחַר')} נוֹשֵׂא. הנושאים של הכיתה עכשיו נמצאים למעלה.`;
+  let h=`${topBar(true)}<h1>חשבון – שבילים</h1><p class="msg">${plain(intro)}</p>
+   <section class="tsec now"><h2>עכשיו בכיתה</h2><div class="tps">${focus.map(topicBtn).join('')}</div></section>`;
+  [10,11,12].forEach(b=>{const chs=[...new Set(TOPICS.filter(t=>t.book===b).map(t=>t.ch))];
+    h+=`<section class="tsec"><h2>${BOOKS[b]}</h2>${chs.map(c=>`<h3>${c}</h3><div class="tps">${TOPICS.filter(t=>t.book===b&&t.ch===c).map(topicBtn).join('')}</div>`).join('')}</section>`});
+  app.innerHTML=h;bindTop();narrate(intro);
+  app.querySelectorAll('.tp').forEach(b=>b.onclick=()=>runSession('math',b.dataset.id));
+}
+
 /* ---------- boot ---------- */
+if(!S.topics)S.topics={};
 if(S.pet&&!S.pet.g)S.pet.g='m';
 renderStart();
 </script>
