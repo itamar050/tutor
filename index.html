@@ -427,6 +427,8 @@ table.ttab small{color:var(--muted)}
 .trk.locked{opacity:.55;cursor:default}
 .trk small{font-size:12px;color:var(--muted)}
 .sndchip{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:50;font:inherit;font-size:18px;font-weight:700;background:var(--accent);color:var(--accent-ink);border:0;border-radius:999px;padding:12px 22px;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
+.novoice{background:var(--warn-soft);border:2px solid var(--accent);border-radius:18px;padding:12px 16px;display:flex;flex-direction:column;gap:6px;font-size:16px}
+.novoice p{margin:0}
 @media (prefers-reduced-motion: reduce){*,*::before{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 </style>
 </head><!--pwa-->
@@ -797,6 +799,7 @@ function renderHome(line){
     <button class="topic" id="go-abc"><span class="topic-art en">a b c</span><b>אנגלית</b><small>אותיות, צלילים, ו-Unit 1: Food &amp; Drinks</small></button>
     <button class="topic" id="go-math"><span class="topic-art">${frH(3,4)}</span><b>חשבון – שבילים</b><small>שברים, בעיות מילוליות ועוד ${TOPICS.length} נושאים</small></button>
   </div>
+  <div id="novoice"></div>
   <footer class="foot"><button class="linkish" id="parents">פינת ההורים · ללחוץ ולהחזיק</button></footer>`;
   bindTop();narrate(greet+' מָה לוֹמְדִים הַיּוֹם? לוּחַ הַכֶּפֶל, אוֹ אַנְגְּלִית?');
   const bub=document.getElementById('bubble');
@@ -811,7 +814,13 @@ function renderHome(line){
   document.getElementById('go-math').onclick=renderShvilim;
   document.getElementById('go-care').onclick=()=>renderCare();
   holdToOpen(document.getElementById('parents'),renderParents);
+  showNoVoice();
 }
+function showNoVoice(){const box=document.getElementById('novoice');if(!box||S.noVoiceOk||!('speechSynthesis' in window))return;
+  const check=()=>{loadVoices();if(!voices.length||langVoices('he-IL').length||!document.body.contains(box))return;
+    box.innerHTML=`<div class="novoice"><b>🔈 במחשב הזה אין קול בעברית</b><p>ההוראות בעברית מוצגות כטקסט, והאנגלית מוקראת. כדי לשמוע גם עברית: ב־Windows נכנסים להגדרות ← זמן ושפה ← דיבור ← הוספת קולות ← עברית, ואחר כך סוגרים ופותחים מחדש את האפליקציה. אפשר גם לפתוח את הקישור בדפדפן Edge, שיש בו קולות עבריים.</p><button class="linkish" id="nvok">הבנתי, לא להציג שוב</button></div>`;
+    document.getElementById('nvok').onclick=()=>{S.noVoiceOk=true;save();box.innerHTML=''}};
+  setTimeout(check,600);setTimeout(check,2000)}
 function holdToOpen(el,fn){let t;const go=e=>{e.preventDefault();el.classList.add('holding');t=setTimeout(()=>{el.classList.remove('holding');fn()},1800)};const stop=()=>{clearTimeout(t);el.classList.remove('holding')};
   el.addEventListener('pointerdown',go);['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,stop));el.addEventListener('contextmenu',e=>e.preventDefault())}
 
@@ -1085,7 +1094,7 @@ function renderParents(){
     <div class="setrow"><label for="v-he">קול בעברית</label><select id="v-he" class="vsel">${vopts('he-IL')}</select><button class="btn ghost sm" id="t-he">בדיקה</button></div>
     <div class="setrow"><label for="v-en">קול באנגלית</label><select id="v-en" class="vsel">${vopts('en-US')}</select><button class="btn ghost sm" id="t-en">בדיקה</button></div>
     <p class="note">כשאין במכשיר קול בגוף שבחרתם, האפליקציה משנה את גובה הצליל של הקול הקיים. קול ייעודי נשמע טוב יותר. אם ההגייה בעברית נשמעת שבורה (למשל "שבעה" במקום "שבע"), כדאי לנסות את שתי אפשרויות ההגייה עם כפתור הבדיקה ולבחור את מה שנשמע טוב יותר. מנועי קול שונים מתמודדים עם ניקוד באופן שונה.</p>
-    ${noHe?'<p class="note"><b>במכשיר הזה לא נמצא קול בעברית</b>, ולכן ההוראות מוצגות כטקסט בלבד. ב־Windows: הגדרות ← זמן ושפה ← דיבור ← הוספת קול "עברית". באנדרואיד: הגדרות ← נגישות ← המרת טקסט לדיבור ← מנוע Google ← התקנת נתוני קול ← עברית. אחרי ההתקנה צריך לפתוח מחדש את הדפדפן.</p>':''}</div>
+    ${noHe?'<p class="note"><b>במכשיר הזה לא נמצא קול בעברית</b>, ולכן ההוראות מוצגות כטקסט בלבד. ב־Windows: הגדרות ← זמן ושפה ← דיבור ← הוספת קולות (Add voices) ← עברית (הקול Asaf), ואחר כך לסגור ולפתוח מחדש את האפליקציה או הדפדפן. ב-Edge יש גם קולות עבריים מהאינטרנט (Hila, Avri). באנדרואיד: הגדרות ← נגישות ← המרת טקסט לדיבור ← מנוע Google ← התקנת נתוני קול ← עברית. אחרי ההתקנה צריך לפתוח מחדש את הדפדפן.</p>':''}</div>
   <div class="panel"><h2>העברת ההתקדמות למכשיר אחר</h2>
     <p class="note">בלי הרשמה: יוצרים קוד במכשיר הזה, שולחים אותו לעצמכם (למשל בוואטסאפ), ומדביקים אותו במכשיר השני. הקוד מחליף את ההתקדמות שבמכשיר השני.</p>
     <div class="row"><button class="btn ghost" id="mk">יצירת קוד</button><button class="btn ghost" id="cp" hidden>העתקה</button></div>
