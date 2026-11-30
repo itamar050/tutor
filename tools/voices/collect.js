@@ -110,7 +110,8 @@ async function answerLoop(p, stopSel, maxSteps = 400) {
     await p.goto('http://localhost:8766/', { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(300);
     all.push(...await p.evaluate(SWEEP, c.type === 'dog' ? 60 : 12));
     all.push(...await p.evaluate(SCREENS));
-    if (c.type === 'dog' || c.type === 'cat') {
+    // the slow walk through sessions and scenes: twice is enough (girl + male pet, boy + female pet)
+    if ((c.kid === 'f' && c.pg === 'm' && c.type === 'dog') || (c.kid === 'm' && c.pg === 'f' && c.type === 'cat')) {
       // a times session, a letters session, and every care scene, with mistakes on purpose
       await p.evaluate(() => runSession('times', 7)); await answerLoop(p, '#again', 200);
       await p.evaluate(() => runSession('abc')); await answerLoop(p, '#again', 200);
