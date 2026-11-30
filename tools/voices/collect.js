@@ -34,7 +34,7 @@ const SWEEP = (N) => {
   for (let i = 0; i < 80; i++) { add(he(praise())); add(he(praiseHelp())) }
   ['נכון!', 'יופי!', 'מצוין!', 'עלית שלב!', 'נסו שוב, לאט.', 'הנה התשובה. כתבו אותה ונמשיך.'].forEach(t => add(he(t)));
   // letters and words
-  for (const l of ORDER) { const [w] = WORD[l]; add([[`${l}.`, 'en'], [`${l}, as in ${w}.`, 'en']]); add([[`${l.toUpperCase()}. ${l}. ${l}, as in ${w}.`, 'en']]); add([[l, 'en']]); if (TIP[l]) add(he(tipSpoken(l))) }
+  for (const l of ORDER) { const [w] = WORD[l]; add([[`${l}.`, 'en'], [`${l}, as in ${w}.`, 'en']]); add([[`${l.toUpperCase()}. ${l}. ${l}, as in ${w}.`, 'en']]); add([[l, 'en']]); add([[l.toUpperCase(), 'en']]); if (TIP[l]) add(he(tipSpoken(l))) }
   for (const [w] of WORDS) { add([[w, 'en']]); add([[[...w].join('. ') + '.', 'en']]) }
   for (const d of DIG) add([[d[0], 'en'], [d[2] + '.', 'en'], [d[0].split('').join('. ') + '.', 'en']]);
   for (const x of EN_BATH.concat(EN_WALK)) add([[x[0], 'en'], [x[0][0] + '.', 'en'], [x[0].split('').join('. ') + '.', 'en']]);
@@ -51,7 +51,7 @@ const SCREENS = () => {
     for (let i = 0; i < 25; i++) renderHome();
     renderHome('x'); document.getElementById('feed').click(); S.treats = 0; document.getElementById('feed').click();
     for (let i = 0; i < 12; i++) { S.treats = 5; document.getElementById('feed').click() }
-    renderTimesMenu(); renderShvilim(); renderEnglish(); renderTricks(); TRICKS.forEach(t => out.push([[`${t.n}!`, 'he']]));
+    renderTimesMenu(); renderShvilim(); renderEnglish(); const e0 = S.earned; TRICKS.forEach(t => { S.earned = Math.max(0, t.at - 1); renderTricks(); out.push([[`${t.n}!`, 'he']]) }); S.earned = 999; renderTricks(); S.earned = e0;
     for (let n = 2; n <= 10; n++) { renderDemo(n); for (let i = 0; i < 10; i++) document.getElementById('hop').click() }
     for (let i = 0; i < 40; i++) renderBreak(() => {});
     renderEnd({ kind: 'times', arg: 3, treats: 1 }); renderEnd({ kind: 'times', arg: 3, treats: 6 });

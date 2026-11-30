@@ -2014,7 +2014,8 @@ const VP={man:null,ctx:null,dec:{},pend:{},token:0,srcs:[],played:0,missing:0,mi
 function vpCtx(){try{if(!VP.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;VP.ctx=new C()}if(VP.ctx.state==='suspended')VP.ctx.resume().catch(()=>{})}catch(e){return null}return VP.ctx}
 ['pointerdown','touchend','keydown'].forEach(ev=>addEventListener(ev,()=>{if(VP.man)vpCtx()},{capture:true,passive:true}));
 fetch('voices/manifest.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.voices)VP.man=j}).catch(()=>{});
-const vpVoice=l=>(l==='en'?'en-':'he-')+(wantG()==='m'?'m':'f');
+// the chosen voice, or the other voice of that language if the pack has only one (Hebrew has one free voice)
+const vpVoice=l=>{const p=l==='en'?'en-':'he-',want=p+(wantG()==='m'?'m':'f'),vs=VP.man?VP.man.voices:{};return vs[want]?want:(Object.keys(vs).find(v=>v.startsWith(p))||want)};
 function vpSprite(v,i){const k=v+'/'+i;if(VP.dec[k])return Promise.resolve(VP.dec[k]);
   if(!VP.pend[k])VP.pend[k]=fetch(`voices/${v}/${VP.man.voices[v].sprites[i]}`).then(r=>r.arrayBuffer()).then(b=>new Promise((res,rej)=>vpCtx().decodeAudioData(b,res,rej))).then(d=>VP.dec[k]=d).catch(e=>{delete VP.pend[k];throw e});
   return VP.pend[k]}
