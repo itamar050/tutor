@@ -548,7 +548,9 @@ function sentences(t){return String(t).replace(/…/g,',').split(/(?<=[.!?:])\s+
 // If the voice list has not arrived yet (Edge loads it late), wait for it instead of speaking in the default voice.
 let voiceWait=null;
 function say(parts){
-  if(!S.sound||!('speechSynthesis' in window))return;
+  if(!S.sound)return;
+  if(typeof vpSay==='function'){vpStop();if(vpSay(parts)){try{speechSynthesis.cancel()}catch(e){}return}}
+  if(!('speechSynthesis' in window))return;
   if(!voices.length)loadVoices();
   if(!voices.length){clearTimeout(voiceWait);let tries=0;const again=()=>{loadVoices();if(voices.length||++tries>12)say2(parts);else voiceWait=setTimeout(again,150)};voiceWait=setTimeout(again,150);return}
   say2(parts);
@@ -576,10 +578,11 @@ function say2(parts,plainVoice){
   }catch(e){SPEECH.last=String(e&&e.message||e)}
 }
 function speechDiag(){
-  if(!('speechSynthesis' in window))return '<b>הדפדפן הזה לא יודע להקריא.</b> זה קורה בעיקר בתוך אפליקציות (למשל כשפותחים את הקישור מתוך אפליקציה). פתחו את הקישור ישירות ב-Chrome או ב-Safari.';
+  const vpLine=typeof VP!=='undefined'?(VP.man?`<b>חבילת הקולות מותקנת</b> (${Object.keys(VP.man.voices).join(', ')}). הושמעו ממנה ${VP.played} משפטים, ${VP.missing} קטעים חסרו בה.<br>`:'<b>חבילת הקולות לא נמצאה</b> – משתמשים בקולות של המכשיר.<br>'):'';
+  if(!('speechSynthesis' in window))return vpLine+'<b>הדפדפן הזה לא יודע להקריא.</b> זה קורה בעיקר בתוך אפליקציות (למשל כשפותחים את הקישור מתוך אפליקציה). פתחו את הקישור ישירות ב-Chrome או ב-Safari.';
   if(!voices.length)loadVoices();const heV=langVoices('he-IL'),enV=langVoices('en-US');
   const ch=chooseVoice('he-IL'),ce=chooseVoice('en-US');
-  return `קולות במכשיר: ${voices.length}. עברית: ${heV.length?heV.map(v=>esc(v.name)).slice(0,4).join(', '):'<b>אין</b>'}. <b>הקול שנבחר בעברית:</b> ${ch?esc(ch.v.name):'אין'}. <b>באנגלית:</b> ${ce?esc(ce.v.name):'אין'}.`+
+  return vpLine+`קולות במכשיר: ${voices.length}. עברית: ${heV.length?heV.map(v=>esc(v.name)).slice(0,4).join(', '):'<b>אין</b>'}. <b>הקול שנבחר בעברית:</b> ${ch?esc(ch.v.name):'אין'}. <b>באנגלית:</b> ${ce?esc(ce.v.name):'אין'}.`+
    (voices.length?'':' (אם כתוב 0, לחצו "בדיקה" ואז פתחו שוב את פינת ההורים.)')+
    `<br><b>מה קרה עד עכשיו:</b> נשלחו ${SPEECH.sent} משפטים, התחילו להישמע ${SPEECH.started}, הסתיימו ${SPEECH.ended}.${Object.keys(SPEECH.errors).length?' שגיאות: '+Object.entries(SPEECH.errors).map(([k,v])=>k+'×'+v).join(', ')+'.':' אין שגיאות.'} דפדפן: ${esc(navigator.userAgent.match(/(Edg|Chrome|Safari|Firefox|Electron)\/[\d.]+/g)?.join(' ')||'?')}.<br>`+
    ' אם לא שומעים כלום: בדקו שהשמע לא מושתק (באייפד – גם מתג השקט ועוצמת הקול), ושהכפתור 🔊 למעלה דולק.';
@@ -733,7 +736,7 @@ function topBar(back,sess){
 function bindTop(){const h=document.getElementById('home');if(h)h.onclick=()=>{stopClock();renderHome()};
   const rp=document.getElementById('rep');if(rp)rp.onclick=replay;
   document.querySelectorAll('.msg').forEach(m=>{m.style.cursor='pointer';m.onclick=replay});
-  const s=document.getElementById('snd');if(s)s.onclick=()=>{S.sound=!S.sound;save();s.textContent=S.sound?'🔊':'🔇';if(!S.sound)try{speechSynthesis.cancel()}catch(e){}}}
+  const s=document.getElementById('snd');if(s)s.onclick=()=>{S.sound=!S.sound;save();s.textContent=S.sound?'🔊':'🔇';if(!S.sound){try{speechSynthesis.cancel()}catch(e){}if(typeof vpStop==='function')vpStop()}}}
 function treatsBadge(){const t=document.querySelector('.treats');if(t)t.textContent=T()+' '+S.treats}
 
 /* ---------- first run: child, voice, pet ---------- */
@@ -1971,6 +1974,67 @@ function renderEnglish(){
   document.getElementById('go-letters').onclick=()=>runSession('abc');
   app.querySelectorAll('.tp[data-id]').forEach(b=>b.onclick=()=>runSession('math',b.dataset.id));
 }
+
+/* ======================= VOICE PACK: recorded Hebrew and English clips =======================
+   voices/manifest.json lists, per voice (he-f, he-m, en-f, en-m), a few "sprite" mp3 files and where
+   every clip sits inside them. A sentence is cut into units: fixed text pieces, numbers (built from
+   ~120 number clips) and names. If every unit has a clip, the sentence is played from the recordings
+   with Web Audio, which works on any device; otherwise the device's own voice is used, and if the
+   device has none, whatever clips exist are played. tools/voices/ builds the pack. */
+const HE_NUM=(()=>{const F=['אפס','אחת','שתיים','שלוש','ארבע','חמש','שש','שבע','שמונה','תשע','עשר','אחת עשרה','שתים עשרה','שלוש עשרה','ארבע עשרה','חמש עשרה','שש עשרה','שבע עשרה','שמונה עשרה','תשע עשרה'];
+  const M=['אפס','אחד','שניים','שלושה','ארבעה','חמישה','שישה','שבעה','שמונה','תשעה','עשרה','אחד עשר','שנים עשר','שלושה עשר','ארבעה עשר','חמישה עשר','שישה עשר','שבעה עשר','שמונה עשר','תשעה עשר'];
+  const T=['','','עשרים','שלושים','ארבעים','חמישים','שישים','שבעים','שמונים','תשעים'];
+  const Hh=['','מאה','מאתיים','שלוש מאות','ארבע מאות','חמש מאות','שש מאות','שבע מאות','שמונה מאות','תשע מאות'];
+  const Kk=['','אלף','אלפיים','שלושת אלפים','ארבעת אלפים','חמשת אלפים','ששת אלפים','שבעת אלפים','שמונת אלפים','תשעת אלפים','עשרת אלפים'];
+  const o={f0:F[0],alf:'אלף'};for(let i=1;i<20;i++){o['f'+i]=F[i];o['m'+i]=M[i];o['vf'+i]='ו'+F[i];o['vm'+i]='ו'+M[i]}
+  for(let i=2;i<10;i++){o['t'+i]=T[i];o['vt'+i]='ו'+T[i]}for(let i=1;i<10;i++){o['h'+i]=Hh[i];o['vh'+i]='ו'+Hh[i]}for(let i=1;i<=10;i++)o['k'+i]=Kk[i];return o})();
+function heNumPart(n,g){const h=Math.floor(n/100),r=n%100,out=[];if(h)out.push('h'+h);
+  if(r){if(r<20)out.push((h?'v':'')+g+r);else{const t=Math.floor(r/10),u=r%10;if(!u)out.push((h?'vt':'t')+t);else out.push('t'+t,'v'+g+u)}}return out}
+function heNumKeys(n){if(n===0)return ['f0'];if(!(n>0&&n<1e6))return null;const k=Math.floor(n/1000),rest=n%1000,out=[];
+  if(k){if(k<=10)out.push('k'+k);else out.push(...heNumPart(k,'m'),'alf')}
+  if(rest){const w=heNumPart(rest,'f');if(k&&w.length===1&&!w[0].startsWith('v'))w[0]='v'+w[0];out.push(...w)}return out}
+const EN_NUM=n=>n<=20?NUMW[n]:String(n);
+let VPN=null,VPN_for=null;
+function vpRegex(){const pn=S.pet&&S.pet.name||'';if(VPN&&VPN_for===pn)return VPN;
+  const rx=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const he=[...new Set(Object.values(PETS).flatMap(p=>p.names).concat(NAMES_F,NAMES_M,pn?[pn]:[]))].filter(Boolean).sort((a,b)=>b.length-a.length);
+  const en=[...new Set(PEOPLE.map(p=>p[0]).concat(ELDERS.map(p=>p[0]),MEALF,DRINKS,SWEETS,PLACES.flat(),DAYS,FOODS.map(f=>f[0])))].sort((a,b)=>b.length-a.length);
+  VPN={he:new RegExp(`(\\d+)|(?<![\\u05D0-\\u05EA])([לובהמשכ]?(?:${he.map(rx).join('|')}))(?![\\u05D0-\\u05EA])`,'g'),en:new RegExp(`(\\d+)|\\b(${en.map(rx).join('|')})\\b`,'g')};VPN_for=pn;return VPN}
+const vpHe=t=>String(t).replace(EMO,'').replace(/[א-ת֑-ׇ]+/g,w=>FULL[w]||plain(w)).replace(/\s+/g,' ').trim();
+// one sentence -> units {k:key, t:text to record}
+function vpUnits(text,lang){const re=vpRegex()[lang];re.lastIndex=0;const out=[];let last=0,m;
+  const pushT=t=>{t=t.replace(/\s+/g,' ').trim();if(/[\p{L}]/u.test(t))out.push({k:(lang==='he'?'T:':'E:')+t,t})};
+  while((m=re.exec(text))){pushT(text.slice(last,m.index));
+    if(m[1]){if(lang==='he'){const ks=heNumKeys(+m[1]);if(ks)ks.forEach(c=>out.push({k:'N:'+c,t:HE_NUM[c]}));else out.push({k:'X:'+m[1],t:m[1]})}else out.push({k:'EN:'+m[1],t:EN_NUM(+m[1])})}
+    else out.push({k:(lang==='he'?'P:':'EP:')+m[2],t:m[2]});
+    last=re.lastIndex}
+  pushT(text.slice(last));return out}
+function vpSentences(t,l){return sentences(l==='he'?vpHe(t):String(t).replace(EMO,'').trim())}
+const VP={man:null,ctx:null,dec:{},pend:{},token:0,srcs:[],played:0,missing:0};
+function vpCtx(){try{if(!VP.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;VP.ctx=new C()}if(VP.ctx.state==='suspended')VP.ctx.resume().catch(()=>{})}catch(e){return null}return VP.ctx}
+['pointerdown','touchend','keydown'].forEach(ev=>addEventListener(ev,()=>{if(VP.man)vpCtx()},{capture:true,passive:true}));
+fetch('voices/manifest.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.voices)VP.man=j}).catch(()=>{});
+const vpVoice=l=>(l==='en'?'en-':'he-')+(wantG()==='m'?'m':'f');
+function vpSprite(v,i){const k=v+'/'+i;if(VP.dec[k])return Promise.resolve(VP.dec[k]);
+  if(!VP.pend[k])VP.pend[k]=fetch(`voices/${v}/${VP.man.voices[v].sprites[i]}`).then(r=>r.arrayBuffer()).then(b=>new Promise((res,rej)=>vpCtx().decodeAudioData(b,res,rej))).then(d=>VP.dec[k]=d).catch(e=>{delete VP.pend[k];throw e});
+  return VP.pend[k]}
+function vpStop(){VP.token++;VP.srcs.forEach(s=>{try{s.stop()}catch(e){}});VP.srcs=[]}
+// returns true if the recordings took care of it
+function vpSay(parts){
+  if(!VP.man)return false;const seq=[];let missing=0;const deviceHas={};
+  for(const [t,l] of parts){const v=vpVoice(l),clips=(VP.man.voices[v]||{}).clips||{};
+    for(const sen of vpSentences(t,l)){const us=vpUnits(sen,l);
+      us.forEach((u,i)=>{const c=clips[u.k];if(c)seq.push({v,c,gap:i===us.length-1?.32:.05});else{missing++;deviceHas[l]=1}})}
+    if(seq.length)seq[seq.length-1].gap=.45}
+  if(!seq.length)return false;
+  // something has no recording: if this device can say that language itself, let it say everything
+  if(missing&&Object.keys(deviceHas).every(l=>'speechSynthesis' in window&&voices.length&&chooseVoice(l==='en'?'en-US':'he-IL')))return false;
+  VP.missing+=missing;vpStop();const tok=VP.token,ctx=vpCtx();if(!ctx)return false;
+  Promise.all([...new Set(seq.map(x=>x.v+'/'+x.c[0]))].map(k=>{const [v,i]=k.split('/');return vpSprite(v,+i)})).then(()=>{
+    if(tok!==VP.token)return;let at=ctx.currentTime+.04;
+    for(const x of seq){const s=ctx.createBufferSource();s.buffer=VP.dec[x.v+'/'+x.c[0]];s.connect(ctx.destination);s.start(at,x.c[1],x.c[2]);VP.srcs.push(s);at+=x.c[2]+x.gap}
+    VP.played++}).catch(()=>{});
+  return true}
 
 /* ---------- boot ---------- */
 if(!S.topics)S.topics={};
