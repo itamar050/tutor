@@ -17,7 +17,7 @@ const SWEEP = (N) => {
   const out = []; const add = p => p && out.push(p);
   const he = t => t ? [[t, 'he']] : null;
   const ans = s => { const a = s.a; if (s.type === 'frac') return fracW(a.n, a.d); if (s.type === 'mixed') return mixedW(a.w, a.n, a.d); if (s.type === 'divrem') return `${a.q}, שארית ${a.r}`;
-    if (s.type === 'choice') { const o = s.opts.find(o => o.v === a); return o ? (o.s || sp(o.d)) : '' } if (s.type === 'order') return a.join(a[0].length === 1 ? '' : ' '); if (s.type === 'tap') { const t = s.tokens.find(t => t.ok); return t ? sp(t.t) : '' } return String(a) };
+    if (s.type === 'choice') { const o = s.opts.find(o => o.v === a); return o ? (o.s || sp(o.d)) : '' } if (s.type === 'order') return a.join(a.every(x => x.length === 1) ? '' : ' '); if (s.type === 'tap') { const t = s.tokens.find(t => t.ok); return t ? sp(t.t) : '' } return String(a) };
   const all = TOPICS.concat(EN_TOPICS).concat(['care-feed', 'care-bath', 'care-walk', 'care-play', 'care-sleep'].map(id => TOPIC[id]));
   for (const T of all) for (let l = 0; l < 3; l++) for (let i = 0; i < N; i++) {
     let it; try { it = T.gen(l) } catch (e) { continue }
@@ -26,7 +26,8 @@ const SWEEP = (N) => {
       add(s.parts || he(s.q.s));
       (s.hints || []).forEach(h => add(h.parts || he(h.s || sp(h.d))));
       if (s.ok) add(s.ok.parts || he(s.ok.s));
-      add(he(`התשובה היא ${ans(s)}.`));
+      const en_ = s.type === 'order' || (s.type === 'choice' && /class="en/.test((s.opts.find(o => o.v === s.a) || {}).d || ''));
+      add(en_ ? [['התשובה היא', 'he'], [ans(s), 'en']] : he(`התשובה היא ${ans(s)}.`));
     });
     if (it.end) add(it.end.parts || he(it.end.s));
   }
@@ -111,7 +112,7 @@ async function answerLoop(p, stopSel, maxSteps = 400) {
     all.push(...await p.evaluate(SWEEP, c.type === 'dog' ? 60 : 12));
     all.push(...await p.evaluate(SCREENS));
     // the slow walk through sessions and scenes: twice is enough (girl + male pet, boy + female pet)
-    if ((c.kid === 'f' && c.pg === 'm' && c.type === 'dog') || (c.kid === 'm' && c.pg === 'f' && c.type === 'cat')) {
+    if (!process.argv.includes('--quick') && ((c.kid === 'f' && c.pg === 'm' && c.type === 'dog') || (c.kid === 'm' && c.pg === 'f' && c.type === 'cat'))) {
       // a times session, a letters session, and every care scene, with mistakes on purpose
       await p.evaluate(() => runSession('times', 7)); await answerLoop(p, '#again', 200);
       await p.evaluate(() => runSession('abc')); await answerLoop(p, '#again', 200);
@@ -139,6 +140,9 @@ async function answerLoop(p, stopSel, maxSteps = 400) {
     for (const k of [...he.keys()]) if (k.startsWith('P:') && !names.some(n => k.endsWith(n))) he.delete(k); // a custom pet name is never recorded
     return { he: [...he].map(([k, t]) => ({ k, t })), en: [...en].map(([k, t]) => ({ k, t })) };
   }, all);
+  if (process.argv.includes('--quick') && fs.existsSync(OUT)) { // keep what the full walk found, drop what is no longer said
+    const old = JSON.parse(fs.readFileSync(OUT, 'utf8'));
+    for (const l of ['he', 'en']) { const have = new Set(cat[l].map(x => x.k)); for (const x of old[l]) if (!have.has(x.k) && !/[A-Za-z]{2,}[a-z]{3,}[A-Z]?[a-z]+[A-Z]/.test(x.t) && !/^התשובה היא .*[A-Za-z]/.test(x.t)) cat[l].push(x) } }
   const chars = l => cat[l].reduce((s, x) => s + x.t.length, 0);
   fs.writeFileSync(OUT, JSON.stringify(cat, null, 1));
   console.log(`\nHebrew units: ${cat.he.length} (${chars('he')} chars), English units: ${cat.en.length} (${chars('en')} chars) -> ${OUT}`);

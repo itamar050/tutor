@@ -99,6 +99,23 @@ def speech_spans(mp3):
     return [(max(0.0, s - pad), d + 2 * pad) for s, d in spans]
 
 
+GAP = 0.08
+
+
+def compact(src, spans, dest):
+    """Write only the speech (short gaps between clips), mono 24 kHz at 32 kbps; return the new spans."""
+    flt, labels, new, t = [], [], [], 0.0
+    for i, (s, d) in enumerate(spans):
+        flt.append(f'[0:a]atrim=start={s:.3f}:duration={d:.3f},asetpts=PTS-STARTPTS,apad=pad_dur={GAP}[c{i}]')
+        labels.append(f'[c{i}]')
+        new.append((round(t, 3), round(d, 3)))
+        t += d + GAP
+    flt.append(''.join(labels) + f'concat=n={len(spans)}:v=0:a=1[o]')
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', src, '-filter_complex', ';'.join(flt), '-map', '[o]',
+                    '-ac', '1', '-ar', '24000', '-b:a', '32k', dest], check=True)
+    return new
+
+
 def batches(units):
     cur, n = [], 0
     for u in units:
@@ -137,7 +154,7 @@ def render(vid, units, manifest, spent):
                 do(batch[mid:])
                 return
         name = f's{len(entry["sprites"]):03d}-{key[:8]}.mp3'
-        subprocess.run(['cp', cached, os.path.join(vdir, name)], check=True)  # the cache keeps its copy, so a rebuild is free
+        spans = compact(cached, spans, os.path.join(vdir, name))  # the cache keeps the original, so a rebuild is free
         idx = len(entry['sprites'])
         entry['sprites'].append(name)
         for u, (s, d) in zip(batch, spans):

@@ -1554,13 +1554,13 @@ function mathItem(sess){
     if(ok)right(step,f.map(k=>inp[k]).join(step.type==='divrem'?' שארית ':'/'));else{miss(step);inp={};active=f[0];redrawBoxes(step)}
   }
   function answerText(step){const a=step.a;if(step.type==='frac')return {d:frH(a.n,a.d),s:fracW(a.n,a.d)};if(step.type==='mixed')return {d:mixH(a.w,a.n,a.d),s:mixedW(a.w,a.n,a.d)};
-    if(step.type==='divrem')return {d:`${a.q} (שארית ${a.r})`,s:`${a.q}, שארית ${a.r}`};if(step.type==='choice'){const o=step.opts.find(o=>o.v===a);return {d:o.d,s:o.s||sp(o.d)}}
+    if(step.type==='divrem')return {d:`${a.q} (שארית ${a.r})`,s:`${a.q}, שארית ${a.r}`};if(step.type==='choice'){const o=step.opts.find(o=>o.v===a);return {d:o.d,s:o.s||sp(o.d),en:/class="en/.test(o.d)}}
     if(step.type==='tap'){const t=step.tokens.find(t=>t.ok);return {d:t?t.t:'',s:t?sp(t.t):''}}
-    if(step.type==='order'){const j=a.join(a[0].length===1?'':' ');return {d:enSpan(j),s:j}}return {d:fmt(a),s:String(a)}}
+    if(step.type==='order'){const j=a.join(a.every(x=>x.length===1)?'':' ');return {d:enSpan(j),s:j,en:true}}return {d:fmt(a),s:String(a)}}
   function miss(step){used++;S.hints++;wrong++;anim('think',1300);
     const h=document.getElementById('help');h.hidden=false;const hs=step.hints||[];let hint;
     if(wrong<=hs.length)hint=hs[wrong-1];
-    else{const at=answerText(step);hint={d:step.type==='order'?`הנה התשובה: ${at.d}. בנו אותה לפי הסדר.`:step.type==='choice'||step.type==='tap'?`התשובה היא: ${at.d}. לחצו עליה ונמשיך.`:`התשובה היא ${at.d}. כתבו אותה ונמשיך.`,s:`התשובה היא ${at.s}.`}}
+    else{const at=answerText(step);hint={d:step.type==='order'?`הנה התשובה: ${at.d}. בנו אותה לפי הסדר.`:step.type==='choice'||step.type==='tap'?`התשובה היא: ${at.d}. לחצו עליה ונמשיך.`:`התשובה היא ${at.d}. כתבו אותה ונמשיך.`,s:`התשובה היא ${at.s}.`,parts:at.en?[['התשובה היא','he'],[at.s,'en']]:null}}
     if(!hint)hint={d:'נסו שוב, לאט.',s:'נסו שוב, לאט.'};
     h.innerHTML=`<div class="helpcard"><p>${ltrMath(hint.d)}</p></div>`;if(hint.vis)document.getElementById('vis').innerHTML=hint.vis;
     narrate(hint.parts||[[hint.s||sp(hint.d),'he']],0)}
@@ -2010,7 +2010,7 @@ function vpUnits(text,lang){const re=vpRegex()[lang];re.lastIndex=0;const out=[]
     last=re.lastIndex}
   pushT(text.slice(last));return out}
 function vpSentences(t,l){return sentences(l==='he'?vpHe(t):String(t).replace(EMO,'').trim())}
-const VP={man:null,ctx:null,dec:{},pend:{},token:0,srcs:[],played:0,missing:0};
+const VP={man:null,ctx:null,dec:{},pend:{},token:0,srcs:[],played:0,missing:0,miss:new Set()};
 function vpCtx(){try{if(!VP.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;VP.ctx=new C()}if(VP.ctx.state==='suspended')VP.ctx.resume().catch(()=>{})}catch(e){return null}return VP.ctx}
 ['pointerdown','touchend','keydown'].forEach(ev=>addEventListener(ev,()=>{if(VP.man)vpCtx()},{capture:true,passive:true}));
 fetch('voices/manifest.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.voices)VP.man=j}).catch(()=>{});
@@ -2024,7 +2024,7 @@ function vpSay(parts){
   if(!VP.man)return false;const seq=[];let missing=0;const deviceHas={};
   for(const [t,l] of parts){const v=vpVoice(l),clips=(VP.man.voices[v]||{}).clips||{};
     for(const sen of vpSentences(t,l)){const us=vpUnits(sen,l);
-      us.forEach((u,i)=>{const c=clips[u.k];if(c)seq.push({v,c,gap:i===us.length-1?.32:.05});else{missing++;deviceHas[l]=1}})}
+      us.forEach((u,i)=>{const c=clips[u.k];if(c)seq.push({v,c,gap:i===us.length-1?.32:.05});else{missing++;deviceHas[l]=1;VP.miss.add(u.k)}})}
     if(seq.length)seq[seq.length-1].gap=.45}
   if(!seq.length)return false;
   // something has no recording: if this device can say that language itself, let it say everything
